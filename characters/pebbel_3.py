@@ -42,7 +42,7 @@ illusion_savant = SpellPool(
     prepared_spell_rule="wizard_table",
     spells=[
         SpellAccess(Spell("Invisibility", 2, school="illusion")),
-        SpellAccess(Spell("Blur", 2, school="illusion")),
+        SpellAccess(Spell("Mirror Image", 2, school="illusion")),
     ],
 )
 
@@ -51,7 +51,7 @@ better_minor_illusion = SpellPool(
     ability="intelligence",
     prepared_spell_rule="wizard_table",
     spells=[
-        SpellAccess(Spell("Mage Hand", 0)),
+        SpellAccess(Spell("Mind Sliver", 0)),
     ],
 )
 

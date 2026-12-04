@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 
 from .constants import ArmourGroup, WeaponGroup
-from .features import Reference
+from .features import Reference, Feature
 
 
 @dataclass
@@ -16,6 +16,7 @@ class Item:
 class Magic:
     rarity: str | None = None
     requires_attunement: bool = False
+    features: list[Feature] = field(default_factory=list)
 
 
 @dataclass

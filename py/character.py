@@ -122,6 +122,12 @@ class Character:
         if self.background:
             collect(self.background)
 
+        if self.items:
+            for item in self.items:
+                if hasattr(item,"features"):
+                    add_contributions(item.features)
+
+
         for cls in self.classes:
             add_contributions(cls.features)
 

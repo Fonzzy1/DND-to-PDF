@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1000">
+  <title>D&amp;D Character Sheet (Static)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-border: #333;
+      --color-border-light: #bbb;
+      --color-border-lighter: #ddd;
+      --color-text-faintest: #999;
+      --color-border-rule: #ccc;
+      --color-text: #333333;
+      --color-text-muted: #444;
+      --color-text-placeholder: #ccc;
+      --color-bg-page: #fff;
+      --color-bg-app: #e0e0e0;
+      --color-bg-grid: #ddd;
+      --color-text-toolbar: #777;
+      --color-text-secondary: #555;
+      --color-border-pip: #6b6b6b;
+      --border-field: 0.25pt solid var(--color-border-light);
+      --font-size-display: 18px;
+      --color-border-spellrow: #e0e0e0;
+      --color-border-skillgroup: #bbb;
+      --color-tracking-pip: #d5d5d5;
+      --font-heading: 'IM Fell English', Georgia, 'Times New Roman', serif;
+      --font-body: 'DM Sans', Arial, sans-serif;
+      --color-heart-box-bg: #777;
+      --color-text-circle: #888;
+      --check-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z'/%3E%3C/svg%3E");
+    }
+    body {
+      font-family: var(--font-body);
+      font-size: 12px;
+      line-height: 1.1;
+      color: var(--color-text);
+      background: var(--color-bg-app);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      align-items: safe center;
+    }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    @page { size: letter; margin: 0; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .page { border: none; box-shadow: none; margin: 0 !important; }
+    }
+    .a4-only { display: none !important; }
+    .page {
+      width: 816px;
+      height: 1054px;
+      max-height: 1054px;
+      overflow: hidden;
+      background: var(--color-bg-page);
+      border: 1px solid var(--color-border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+      padding: 13px 28px 18px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      page-break-after: always;
+      break-after: page;
+    }
+    .page, .page input:not(.heading-input), .page textarea {
+      font-family: 'IM Fell English', serif !important;
+      line-height: 1.1;
+    }
+    .section-title, .heading-input, .ability-name, .heading-label {
+      font-family: 'IM Fell English', serif !important;
+      font-size: 10px !important;
+      letter-spacing: 0.03em !important;
+      line-height: 1 !important;
+      text-transform: uppercase !important;
+    }
+    .label:not(.heading-label), .check-name, .check-attr, .ability-stat-label,
+    .inline-cap, .rp-prefix, .mod-circle-label, .caps-label,
+    .field-caption, .field-caption-sm, .field-caption-faint, .rp-nudge-item,
+    .ability-score-label, .death-saves-label, .pass-perc-caption, #init-caption,
+    .spell-col-header-input, .spell-col-angled-input, .spell-section-label {
+      text-transform: uppercase !important;
+    }
+    .label { font-size: 7.5px; letter-spacing: 0.08em; font-weight: bold; color: var(--color-text-muted); display: block; margin-bottom: 2px; height: 6px; line-height: 6px; overflow: visible; }
+    .page input[type="text"], .page input[type="number"], .page textarea { color: var(--color-text); background: transparent; outline: none; box-sizing: border-box; min-width: 0; }
+    input.heading-input { font-weight: bold !important; height: 1em !important; padding: 0 !important; display: block; }
+    textarea { border: 1px solid var(--color-border); resize: none; padding: 4px; font-size: 11px; line-height: 1.5; }
+    input[type="number"] { -moz-appearance: textfield; }
+    input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+    input.rp-adjective, input.rp-sentence { border: none; border-bottom: var(--border-field); padding: 3px 2px 0; height: 18px; line-height: 14px; vertical-align: bottom; }
+    input.rp-adjective { padding-top: 5px; line-height: 12px; }
+    .page :is(.field-input-sm.line-sm, .lang-input, .xp-stat-input) { --text-drop: 2px; }
+    .page .box-field .field-input.line { --text-drop: 1.5px; }
+    .page .line > .field-input.line { --text-drop: 2.5px; }
+    .page :is(.action-input, .spell-row-input) { --text-drop: 3px; }
+    .page :is(.attune-input, .inventory-col .field-input-sm) { --text-drop: 3.5px; }
+    .page .xp-extra-line .field-input-sm { --text-drop: 4.5px; }
+    .page :is(.field-input.line, .field-input-sm.line-sm, .lang-input, .xp-stat-input, .action-input, .spell-row-input, .attune-input, .inventory-col .field-input-sm, .xp-extra-line .field-input-sm) { transform: translateY(var(--text-drop)); }
+    .section { position: relative; }
+    .section-title { font-weight: bold; border-bottom: 1px solid var(--color-border); padding-bottom: 0; margin-bottom: 0; overflow: visible; z-index: 1; position: relative; white-space: nowrap; }
+    .section-title--no-border { border-bottom: none; padding-bottom: 0; }
+    .action-section-header { display: flex; align-items: baseline; justify-content: space-between; }
+    .action-col-headers { display: flex; align-items: baseline; gap: 8px; font-size: 7px; font-weight: normal; font-family: var(--font-body); letter-spacing: 0.06em; border-bottom: none; white-space: nowrap; }
+    .action-row { display: flex; align-items: center; gap: 4px; padding: 2px 0; }
+    .inventory-col { flex: 1; display: flex; flex-direction: column; }
+    .caption-row { display: flex; align-items: center; gap: 2px; }
+    .rp-arrow { font-size: 9px; color: var(--color-text-placeholder); align-self: flex-end; padding-bottom: 3px; flex-shrink: 0; }
+    .action-input { flex: 1; border: none; }
+    .action-input.action-input--name { flex: 0 0 calc(100% - 271px); }
+    .action-input.action-input--uses { flex: 0 0 10%; text-align: right; }
+    .action-pip-wrap { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .section-content { margin: 0 2px; }
+    .field-caption { font-size: 7px; font-weight: bold; letter-spacing: 0.07em; color: var(--color-text-muted); display: block; line-height: 1; }
+    .page .field-caption, .page :is(.field-caption, .rp-prefix) + .rp-nudge, .page .caption-row > .rp-prefix { transform: translateY(2px); }
+    .page .section-title .field-caption, #awareness-senses > .field-caption { transform: none; }
+    .name-with-logo { display: flex; align-items: flex-start; gap: 6px; }
+    .sheet-logo { flex: none; height: 52px; width: auto; aspect-ratio: 802 / 875; fill: var(--color-text); }
+    .field-caption-sm { font-size: 5.5px; font-weight: bold; letter-spacing: 0.08em; color: var(--color-text-muted); display: block; line-height: 1; }
+    .field-caption-faint { font-weight: normal; letter-spacing: 0.06em; font-style: normal; color: var(--color-text-faintest); font-size: 6px; line-height: 1; display: block; align-self: flex-end; }
+    .line { display: flex; height: 20.5px; line-height: 20.5px; border-bottom: var(--border-field); }
+    .line.line-sm { height: 15px; line-height: 15px; }
+    .line--rule { border-bottom-color: var(--color-border-light); }
+    .box-field > input.field-input { position: relative; top: 4px; padding: 0 2px; }
+    input.field-input { font-size: 10px; border: none; width: 100%; padding: 0; }
+    input.field-input-sm { border: none; width: 100%; font-size: 9px; padding: 0 2px; }
+    .spell-input { font-size: 11px; font-weight: bold; border: none; width: 100%; text-align: center; min-height: 18px; }
+    .level-circle-wrap { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; }
+    .level-circle { width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--color-border-pip); display: flex; align-items: center; justify-content: center; position: relative; margin-left: -7px; margin-top: 0; background: var(--color-bg-page); }
+    .level-circle svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+    .level-circle input { font-size: 20px; font-weight: bold; width: 36px; text-align: center; border: none; padding: 0; }
+    .ability-band-wrap { position: relative; }
+    .ability-score-label { position: absolute; top: 3px; font-size: 5px; font-weight: bold; letter-spacing: 0.08em; color: var(--color-text-muted); }
+    .ability-save-header { position: relative; display: flex; justify-content: center; width: 100%; }
+    .ability-note { width: calc(100% - 4px); border: none; border-bottom: 1px solid var(--color-border-rule); font-size: 9px; margin-top: 5px; text-align: center; }
+    #pb-triangle-wrap { position: absolute; bottom: -20px; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 0; pointer-events: none; }
+    .ability-band { background: var(--color-bg-page); border-top: 2px solid var(--color-border); border-bottom: 2px solid var(--color-border); padding: 10px 0 6px 0; display: flex; align-items: stretch; gap: 0; margin: 5px 0 4px 0; justify-content: space-evenly; }
+    .ability-col { flex: 1; display: flex; flex-direction: column; align-items: center; border-right: 1px solid var(--color-border-rule); padding: 0 6px; }
+    .ability-col:last-child { border-right: none; }
+    .ability-name { color: var(--color-text); font-weight: bold; margin-bottom: 3px; }
+    .ability-score-wrap { width: 44px; height: 44px; border-radius: 50%; border: 3px double var(--color-border-pip); display: flex; align-items: center; justify-content: center; margin-bottom: 4px; position: relative; z-index: 1; background: var(--color-bg-page); }
+    .ability-score-wrap input { border: none; font-size: 20px; font-weight: bold; width: 38px; text-align: center; padding: 0; position: relative; top: 2px; }
+    .ability-mod, .save-val { color: var(--color-text); font-size: 13px; font-weight: bold; min-height: 18px; width: 28px; text-align: center; border-bottom: var(--border-field); display: block; }
+    .ability-below { display: flex; justify-content: center; width: 100%; margin-top: -14px; border-top: 1px solid var(--color-border-rule); padding-top: 5px; position: relative; z-index: 0; }
+    .ability-stat-cell { display: flex; flex-direction: column; align-items: center; gap: 1px; flex: 1; }
+    .ability-stat-cell.ability-stat-right { align-items: center; border-left: 1px solid var(--color-border-rule); }
+    .ability-stat-label { font-size: 7px; font-weight: bold; letter-spacing: 0.1em; color: var(--color-text-secondary); }
+    .ability-save-row { display: flex; align-items: center; justify-content: center; position: relative; width: 100%; }
+    .pip--save { width: 11px; height: 11px; border-radius: 50%; border: 0.8px solid var(--color-border-pip); background: var(--color-bg-page); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 6px; font-weight: bold; color: var(--color-text-placeholder); line-height: 1; user-select: none; padding: 0; text-align: center; position: absolute; left: calc(50% + 11px); top: calc(50% - 0.5px); transform: translateY(-50%); }
+    #shield-pip, #insp-star polygon { fill: var(--color-bg-page); }
+    .svg-check { display: none; fill: var(--color-text); pointer-events: none; }
+    .insp-star-box { position: relative; display: flex; flex-shrink: 0; top: 3px; }
+    .insp-star-check { display: none; position: absolute; left: 7px; top: 7.5px; width: 14px; height: 14px; background: var(--color-text); -webkit-mask: var(--check-icon) center / contain no-repeat; mask: var(--check-icon) center / contain no-repeat; pointer-events: none; }
+    .personality-strip { padding: 6px 0; display: grid; grid-template-columns: 0.65fr 1fr 1.9fr; gap: 0 14px; align-items: stretch; }
+    .rp-traits-stack { display: flex; flex-direction: column; justify-content: flex-start; gap: 0; }
+    .rp-cell { display: grid; grid-template-columns: 90px 14px 1fr; gap: 0 4px; align-items: end; flex: 1; }
+    .rp-sentence-wrap { display: flex; flex-direction: column; justify-content: center; gap: 0; }
+    .rp-sentence-inner { display: flex; flex-direction: column; gap: 0; }
+    .rp-prefix { font-size: 7.5px; font-style: italic; font-weight: bold; color: var(--color-text-muted); letter-spacing: 0.08em; height: 7px; line-height: 7px; overflow: visible; display: block; }
+    .rp-cell .caption-row { padding-bottom: 3px; }
+    .rp-sentence { font-size: 11px; width: 100%; border-bottom: var(--border-field); height: 18px; line-height: 18px; }
+    .rp-adjective-wrap { display: flex; flex-direction: column; }
+    .rp-adjective { border: none !important; border-bottom: 1px solid var(--color-border-light) !important; font-size: 12px; font-weight: bold; font-style: italic; text-align: center; padding: 0 4px !important; width: 100% !important; height: 18px; line-height: 18px; }
+    .box-field { padding-left: 2px; padding-top: 2px; padding-bottom: 2px; flex: 1; }
+    .box-field-row { display: flex; flex-direction: row; width: 100%; border-bottom: var(--border-field); }
+    .box-field-col { display: flex; flex-direction: column; width: 100%; }
+    .box-field-row > .box-field:has(+ .box-field) { border-right: 1px solid var(--color-border-light); }
+    .line > .box-field, .line > .box-field-row > .box-field { border-right: none !important; display: inline-flex; align-items: flex-end; vertical-align: middle; }
+    .line > .box-field-row { border-bottom: none !important; }
+    .box-field--no-border, .box-field-row.box-field--no-border { border-bottom: none !important; }
+    .box-field--no-border > .box-field { border-bottom: none !important; }
+    .box-field > .box-field-row { padding: 2px; }
+    .box-field > .box-field-row > .box-field, .box-field .box-field { padding-bottom: 0; }
+    .box-field-row .box-field-row { padding: 0; border-bottom: none; }
+    .box-field--center:has(input + .field-caption-sm), .box-field--center:has(input + .field-caption), .box-field--center:has(.hd-pips + .field-caption-sm) { justify-content: flex-end; }
+    .box-field--center { text-align: center; display: flex; flex-direction: column; }
+    .box-field--vcenter { display: flex; align-items: center; }
+    .section-content > .box-field, .section-content > .box-field-row { min-height: 28px; }
+    .section-content > .box-field { border-bottom: var(--border-field); }
+    .box-field-col > .box-field { flex: 1; border-bottom: var(--border-field); }
+    .box-field-col > .box-field:last-child { padding-bottom: 0; }
+    .box-field--third { flex: 0 0 33% !important; }
+    .box-field--40 { flex: 0 0 40% !important; }
+    .box-field--half { flex: 0 0 50% !important; }
+    .box-field--extra-height { min-height: calc(28px + 8px); }
+    .box-field--auto-height { min-height: unset !important; }
+    .rp-nudge { display: flex; align-items: center; gap: 0; }
+    .rp-nudge-item { font-weight: normal; letter-spacing: 0.06em; font-style: normal; color: var(--color-text-faintest); font-size: 6px; }
+    .rp-nudge-sep { color: var(--color-text-placeholder); font-size: 6px; margin: 0 1px; }
+    .lower { --skills-col: 185px; --side-col: 180px; display: grid; grid-template-columns: var(--skills-col) 1fr var(--side-col); gap: 0 10px; padding-top: 6px; min-height: 0; }
+    #personality-title { display: flex; align-items: baseline; gap: 4px; }
+    #personality-alignment-slot { display: flex; margin-left: auto; margin-right: 5px; align-items: baseline; gap: 3px; }
+    #personality-alignment-slot .field-caption { font-family: var(--font-body); }
+    #personality-alignment-slot input { border: none; width: 18px; height: 10px; font-size: 11px; font-weight: bold; padding: 0; text-align: center; }
+.goal-cell { margin-left: 3px; border-bottom: var(--border-field); }
+.goal-line { display: flex; align-items: baseline; gap: 3px; position: relative; top: 4px; }
+.goal-line .field-caption-faint { align-self: baseline; }
+.goal-line input { flex: 1; min-width: 0; border-bottom: none; }
+#personality-content { display: grid; grid-template-columns: 55fr 45fr; }
+#personality-content > * { grid-column: 1 / -1; }
+#personality-content > .box-field-row { grid-column: 1; border-right: 1px solid var(--color-border-light); }
+#personality-content > .goal-cell { display: block; grid-column: 2; }
+#personality-content > :nth-child(3n + 1) { grid-row: 1; }
+#personality-content > :nth-child(3n + 2) { grid-row: 2; }
+#personality-content > :nth-child(3n) { grid-row: 3; }
+#personality-content > :nth-child(n + 7) { grid-row: auto; }
+    #appearance-portrait { display: none; }
+    #init-corner-mask { position: absolute; bottom: -1px; right: -6px; width: 35px; height: 30px; background: var(--color-bg-page); clip-path: polygon(100% 100%, 0% 100%, 100% 0%); z-index: 1; }
+    .left-col { overflow: visible; }
+    .currency-row { display: flex; gap: 4px; align-items: flex-end; margin-top: 4px; }
+    .currency-box { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .currency-box--wide { flex: 2; }
+    .currency-input { background: var(--color-bg-page); border: 1px solid var(--color-border-rule); width: 100%; min-height: 22px; text-align: center; font-size: 11px; font-weight: bold; }
+    .currency-label { font-size: 7px; font-weight: bold; color: var(--color-text-secondary); letter-spacing: 0.08em; }
+    .xp-row { display: flex; gap: 0; border-bottom: 1px solid var(--color-border-rule); }
+    .xp-cell { flex: 1; padding: 0 4px 2px; text-align: center; border-right: 1px solid var(--color-border-rule); }
+    .xp-cell--last { flex: 1; padding: 0 4px 2px; text-align: center; }
+    .xp-stat-input { font-size: 11px; font-weight: bold; border: none; width: 100%; text-align: center; }
+    .xp-extra-line { border-bottom: 1px solid var(--color-border-light); min-height: 18px; width: 100%; margin-top: 2px; }
+    .notes-section { display: flex; flex-direction: column; }
+    .features-section { flex: 1; display: flex; flex-direction: column; min-height: 100px; }
+    .features-grid { flex: 1; position: relative; box-sizing: border-box; margin-right: 0px; display: flex; flex-direction: row; }
+    .features-textarea { flex: 1; resize: none; border: none; font-size: 9px; padding: 4px; line-height: 1.6; z-index: 0; }
+    .features-tracking { position: absolute; top: 2px; right: -26px; width: 50%; display: flex; flex-direction: column; gap: 3px; }
+    .feature-track-row { display: flex; align-items: center; gap: 4px; padding: 0 0 0 4px; }
+    .feature-track-input { flex: 1; border: none; text-align: right; font-size: 10px; }
+    .skills-header { padding-right: 0; padding-left: 46px; margin-top: 1px; border-bottom: 1px solid var(--color-border-skillgroup); }
+    .skills-header-bonus { width: 22px; flex-shrink: 0; text-align: center; }
+    .skills-header-total { width: 23px; flex-shrink: 0; text-align: center; }
+    .skill-total { font-size: 9px; font-weight: bold; min-width: 22px; text-align: center; border-bottom: var(--border-field); min-height: 14px; display: inline-flex; align-items: flex-end; justify-content: center; padding-bottom: 1px; }
+    .stealth-name-wrap { flex: 1; display: flex; align-items: center; gap: 0; }
+    .stealth-disadv-pip { font-size: 6px; font-weight: bold; color: var(--color-text-placeholder); flex-shrink: 0; margin-left: 2px; }
+    .stealth-disadv-label { font-size: 5.5px; font-weight: bold; color: var(--color-text-faintest); letter-spacing: 0.06em; flex-shrink: 0; margin-right: 1px; }
+    .awareness-sub-cell { flex: 1; justify-content: center; padding-left: 0; }
+    #training-section .prof-header-box { flex: 0 0 50px; border-right: none; }
+    #training-section .prof-pip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 0; }
+    #training-section .prof-pip-label { display: flex; align-items: center; gap: 3px; }
+    #training-section .prof-divider { border-bottom: 1px solid var(--color-border-light); }
+    .spell-section-wrap { display: flex; border-top: 1px solid var(--color-border-skillgroup); }
+    .spell-casting-col { width: 59px; border-right: 1px solid var(--color-border-rule); border-bottom: 1px solid var(--color-border-rule); }
+    .spell-slot-header { margin-top: 1px; }
+    #spell-slots { flex: 1; }
+    #spell-slots .spell-slot-row { display: grid; grid-template-columns: 30px 28px 1fr; align-items: center; gap: 3px; max-height: 16px; overflow: hidden; margin: 1.25px 0; }
+    #spell-slots .spell-slot-level { font-size: 8px; font-weight: bold; color: var(--color-text-muted); text-align: center; }
+    #spell-slots .spell-slot-total { font-size: 10px; font-weight: bold; border: none; border-bottom: 1px solid var(--color-border-light); width: 24px; text-align: center; padding: 0; }
+    #spell-slots .spell-slot-pips { display: flex; gap: 3px; flex-wrap: wrap; align-items: center; }
+    .endurance-section { position: relative; flex: 1; display: flex; flex-direction: column; }
+    .endurance-content { flex: 1; display: flex; flex-direction: column; }
+    .hd-pips { display: grid; grid-template-columns: repeat(10, 7px); grid-template-rows: repeat(2, 7px); gap: 2px; padding: 3px 1px; }
+    .hd-pip-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-left: 0; }
+    .death-saves { display: flex; align-items: center; justify-content: center; padding: 6px 0; gap: 10px; }
+    .death-save-col { display: flex; flex-direction: column; align-items: center; }
+    .death-save-pips { display: flex; gap: 4px; }
+    .death-saves-label { font-size: 6.5px; font-weight: bold; letter-spacing: 0.08em; color: var(--color-text-muted); text-align: center; line-height: 1.4; }
+    .heart-box { margin-top: 3px; background: var(--color-heart-box-bg); padding: 2px 5px; position: relative; flex: 1; display: flex; flex-direction: column; }
+    .heart-box-icon { display: flex; align-items: center; justify-content: center; }
+    .heart-box-inner { background: var(--color-bg-page); margin-top: 1px; margin-bottom: 10px; padding: 2px 4px; flex: 1; position: relative; display: flex; flex-direction: column; }
+    .heart-box-top { display: flex; gap: 4px; flex: 1; }
+    .heart-box-concentration { display: flex; flex-direction: column; }
+    .heart-box-conc-input { width: 100%; border: none; font-size: 8px; padding: 0; margin-bottom: 1px; }
+    #conditions-section { flex: 1; display: flex; flex-direction: column; }
+    .heart-box-textarea { flex: 1; resize: none; border: none; font-size: 8px; padding: 0; line-height: 1.4; width: 100%; }
+    #hitpoints-section { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+    .heart-box-hp { width: 36px; border: none; font-size: 11px; font-weight: bold; text-align: center; padding: 0; }
+    #concentration-section { display: flex; align-items: flex-end; padding-bottom: 6px; }
+    #insp-star-wrap { position: absolute; bottom: -8px; left: 4px; display: flex; align-items: center; gap: 2px; z-index: 3; }
+    #physicality-title { display: flex; align-items: baseline; gap: 4px; }
+    .physicality-size-input { border: none; width: 20px; height: 10px; font-size: 11px; font-weight: bold; padding: 0; text-align: center; }
+    .physicality-full-row { border-bottom: 1px solid var(--color-border-rule); }
+    #physicality-title ~ .section-content .box-field-row { border-bottom: 1px solid var(--color-border-rule); }
+    #physicality-title ~ .section-content .box-field-row > .box-field:has(+ .box-field) { border-right: 1px solid var(--color-border-rule); }
+    .physicality-stat-input { font-size: 12px; font-weight: bold; width: 100%; border: none; text-align: center; padding: 0; }
+    .spells-section { overflow: hidden; }
+    .spells-content { display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+    .spell-header-grid { display: grid; grid-template-columns: 15px 21px 1fr 36px 36px 20px 20px 20px 48px; gap: 0; border-bottom: 1px solid var(--color-border); align-items: end; }
+    .rotated-header-outer { height: 40px; overflow: visible; display: flex; align-items: flex-end; }
+    .spell-col-angled-wrap { position: relative; width: 28px; }
+    .spell-col-angled-inner { width: 40px; transform-origin: bottom left; transform: translateX(22px) rotate(-45deg); padding-bottom: 2px; border-bottom: 0.7px solid var(--color-border-spellrow); }
+    .spell-col-angled-input { font-size: 5.5px; font-weight: bold; letter-spacing: 0.06em; color: var(--color-text-muted); border: none; width: 40px; white-space: nowrap; }
+    .spell-col-header-input { font-size: 5.5px; font-weight: bold; letter-spacing: 0.08em; color: var(--color-text-muted); border: none; width: 100%; padding-bottom: 2px; }
+    #p2-spell-rows { display: flex; flex-direction: column; }
+    .spell-row-input { font-size: 9px; border: none; border-left: 1px solid var(--color-border-spellrow); width: 100%; }
+    .spell-row-input--center { text-align: center; }
+    .spell-row-input--padded { padding: 0 2px; }
+    .spell-pip-wrap { display: flex; align-items: center; justify-content: center; align-self: stretch; border-left: 1px solid var(--color-border-spellrow); margin: 2px 0; }
+    .spell-pip-wrap .pip, .spell-prep-wrap .pip { width: 7px; height: 7px; }
+    .spell-prep-wrap { display: flex; align-items: center; justify-content: center; }
+    .spell-section-label { font-size: 7px; font-weight: bold; letter-spacing: 0.06em; border: none; width: 100%; color: var(--color-text-muted); grid-column: 1 / -1; padding: 2px 4px; }
+    #prof-bonus, #speed-field, #ac-field { font-size: var(--font-size-display) !important; }
+    #init-wrap { position: absolute; bottom: -10px; right: -10px; width: 60px; height: 60px; z-index: 2; }
+    #init-diamond { position: absolute; top: 0; left: 0; width: 60px; height: 60px; display: block; z-index: 2; }
+    #init-caption { position: absolute; top: 20px; left: 0; width: 60px; text-align: center; font-size: 7px; font-weight: bold; color: var(--color-text); letter-spacing: 0.2px; z-index: 3; pointer-events: none; }
+    #init-field { font-size: var(--font-size-display) !important; font-weight: bold; position: absolute; top: 28px; left: 17px; width: 25px; height: 20px; text-align: center; border: none; z-index: 4; }
+    .skill-extra-lines { display: none; }
+    #awareness-passives { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-left: 0; padding-right: 5px; }
+    .awareness-eye-wrap { position: relative; display: flex; justify-content: center; }
+    .awareness-passive-label { position: absolute; text-align: center; top: 8px; left: 50%; transform: translateX(-50%); }
+    .awareness-passive-value { position: absolute; left: 50%; bottom: 9px; transform: translateX(-50%); font-size: var(--font-size-display); font-weight: bold; width: 32px; text-align: center; border: none; }
+    .awareness-sub-row { display: flex; flex-direction: row; width: 100%; }
+    .awareness-passive-input { font-size: 15px; font-weight: bold; border: none; border-bottom: var(--border-field); width: 24px; text-align: left; padding: 0 2px; line-height: 1; margin-right: 2px; position: relative; top: -4px; }
+    #awareness-senses { flex: 1 0 50%; padding-left: 6px; }
+    .awareness-darkvision-row { position: relative; border-bottom: 1px solid var(--color-border-light); }
+    .awareness-darkvision-label { position: absolute; left: 0; bottom: 2px; }
+    .awareness-darkvision-ft { position: absolute; right: 0; bottom: 2px; }
+    .awareness-darkvision-input { width: 100%; padding-left: 52px; padding-right: 12px; border: none; }
+    .check-row { display: flex; align-items: center; gap: 4px; margin: 2.8px 0; font-size: 10px; }
+    .pass-perc-caption { font-size: 5px !important; font-weight: bold !important; color: var(--color-text) !important; letter-spacing: 0.2px; white-space: nowrap; display: block; line-height: 1.2; }
+    .check-row:last-child { border-bottom: none; }
+    .pip { width: 11px; height: 11px; border-radius: 50%; border: 0.8px solid var(--color-border-pip); flex-shrink: 0; background: var(--color-bg-page); display: flex; align-items: center; justify-content: center; position: relative; user-select: none; }
+    .pip--faint { width: 7px !important; height: 7px !important; border-radius: 0 !important; border-color: var(--color-tracking-pip) !important; border-width: 0.25pt !important; }
+    .hd-pips .pip { border-radius: 50% !important; }
+    .hd-pips .pip.pip--faint { border-color: var(--color-border-pip) !important; }
+    .skill-group { position: relative; }
+    .skill-group--bordered { border-top: 1px solid var(--color-border-skillgroup); }
+    .skill-group--modcircle { position: relative; overflow: visible; padding-left: 24px; }
+    .ability-row { display: grid; grid-template-columns: 15px 21px 1fr 36px 36px 20px 20px 20px 48px; gap: 0; border-bottom: 1px solid var(--color-border-spellrow); align-items: center; min-height: 19px; }
+    .grid-paper { position: relative; isolation: isolate; background-image: linear-gradient(var(--color-bg-grid) 1px, transparent 1px), linear-gradient(90deg, var(--color-bg-grid) 1px, transparent 1px); background-size: 9px 9px; background-position: top center; margin-top: -1px; }
+    .check-bonus { font-weight: bold; font-size: 9px; min-width: 22px; text-align: center; min-height: 14px; display: flex; align-items: center; justify-content: center; padding-bottom: 0; }
+    input.check-bonus { border: none; border-bottom: var(--border-field); width: 22px; padding: 0; }
+    .check-name { flex: 1; font-size: 7.5px; letter-spacing: 0.02em; font-weight: bold; color: var(--color-text-muted); white-space: nowrap; align-self: center; margin-left: 2px; }
+    .check-attr { font-size: 8px; color: var(--color-text-toolbar); font-style: italic; flex-shrink: 0; align-self: center; }
+    .stat-cell { flex: 1; padding: 2px 4px; text-align: center; }
+    .tool-header-row { display: flex; flex-direction: row; }
+    .centre-col { display: flex; flex-direction: column; }
+    .lower-col { display: flex; flex-direction: column; justify-content: flex-start; padding-top: 0; gap: 12px; }
+    .heading-label { font-weight: bold; }
+    .page input[type="text"].lang-input { font-size: 9px; border: none; width: 100%; height: 19px; line-height: 19px; }
+    .page textarea.notes-col-textarea { flex: 1; border: none; font-size: 9px; padding: 4px; line-height: 1.6; }
+    .page textarea.notes-textarea { height: 25%; resize: none; border: none; width: 100%; font-size: 9px; padding: 4px; line-height: 1.6; }
+    .skill-group--note { min-height: 23px; display: flex; align-items: center; }
+    .skill-group-note { display: flex; align-items: center; justify-content: center; width: 100%; height: 23px; }
+    .skill-group-note span { font-size: 6px; letter-spacing: 0.06em; color: var(--color-text-muted); line-height: 1; flex: 1; text-align: center; }
+    .mod-circle { position: absolute; left: -8px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--color-border); background: var(--color-bg-page); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 2; }
+    .mod-circle-val { font-size: 12px; font-weight: bold; line-height: 1; }
+    .mod-circle-label { position: absolute; font-size: 5px; font-weight: bold; letter-spacing: 0.05em; color: var(--color-text-circle); line-height: 1; }
+    .mod-circle-label--top { top: 1px; }
+    .mod-circle-label--bottom { bottom: 1px; }
+    .spell-section-break { display: flex; flex-direction: column; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
+    .spell-section-break .ability-row { min-height: 14px; border-bottom: none; }
+    .spell-prep-wrap--full { align-self: stretch; margin: 2px 0; }
+    .attune-row { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--color-border-light); height: 20px; }
+    .attune-num { font-size: 8px; color: var(--color-text-faintest); flex-shrink: 0; }
+    .page input.attune-input { flex: 1; border: none; font-size: 9px; }
+@media print {
+  /* Remove default browser print margins if you want full-bleed pages */
+  @page {
+    margin: 0;
+  }
+
+  /* Clear the background behind the pages */
+  html,
+  body,
+  .workspace,
+  .viewer,
+  .page-container {
+    background: none !important;
+    background-color: #fff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Strip borders, shadows, and outer spacing from each page */
+  .page {
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  /* Avoid an extra blank page at the end */
+  .page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  /* Hide any UI chrome (toolbars, sidebars, print buttons) */
+  .toolbar,
+  .sidebar,
+  .no-print {
+    display: none !important;
+  }
+}
+  </style>
+  <link id="gfont-link" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&amp;family=DM+Sans:wght@400;600;700&amp;display=swap">
+</head>
+<body>
+  <div style="display:flex;flex-direction:column;gap:0;">
+
+    <!-- PAGE 1 -->
+    <div class="page" style="position:relative;" id="page1">
+      <div style="position:absolute;left:18px;bottom:20px;pointer-events:none;"><span style="display:block;transform:rotate(-90deg);transform-origin:left bottom;font-size:6px;color:var(--color-text-faintest);white-space:nowrap;letter-spacing:0.08em;">Created by deloaf · 5e Compatible · sheets.deloaf.ca</span></div>
+
+      <!-- TOP BAR -->
+      <div style="display:grid;grid-template-columns:2fr 1.8fr;gap:0 12px;border-bottom:2px solid var(--color-border);padding:14px 0 0;margin-bottom:6px;">
+        <div class="name-with-logo">
+          <svg class="sheet-logo" viewbox="0 0 802 875" role="img" aria-label="deloaf"><path fill-rule="evenodd" d="M120 0L122 0L121 33L123 47L130 71L139 90L151 108L167 125L184 137L196 141L188 154L185 167L186 187L191 207L202 230L214 246L227 258L246 268L239 276L232 293L231 316L233 326L238 341L250 365L267 390L284 408L299 398L312 395L331 397L355 409L368 408L384 399L393 397L387 405L403 404L408 406L413 411L403 410L402 412L410 416L415 423L397 416L386 417L391 422L391 425L373 420L350 422L341 420L334 416L328 416L326 420L343 425L432 431L609 438L627 440L631 442L627 444L558 448L399 456L343 457L326 462L323 467L330 470L343 465L367 466L375 462L391 459L388 464L381 467L382 470L390 471L397 469L411 461L411 463L403 471L399 472L410 474L398 480L396 483L381 484L366 478L351 476L336 484L332 488L317 493L297 490L282 479L271 485L259 498L245 520L235 541L228 562L228 595L232 606L236 612L240 614L240 616L223 627L206 643L191 663L185 675L179 694L177 711L179 730L185 744L172 749L159 758L144 773L133 789L124 808L118 829L116 842L118 875L116 875L102 859L90 836L79 805L71 769L67 724L71 711L87 624L87 619L75 619L75 617L86 611L102 596L108 588L110 582L123 568L139 544L149 524L155 507L158 490L158 474L155 467L146 459L131 454L114 452L87 454L86 456L97 465L87 464L75 457L75 460L81 470L79 471L76 467L64 460L49 458L32 451L21 451L13 446L8 447L7 450L4 451L0 435L4 430L13 426L36 422L51 416L56 416L59 418L67 413L79 409L86 404L89 405L79 415L80 417L84 417L95 411L100 411L98 415L90 422L93 425L116 425L142 420L150 416L158 406L159 389L156 375L140 340L128 323L116 312L109 298L101 287L91 277L80 269L76 268L76 266L91 268L91 259L86 232L73 180L70 174L77 104L85 67L94 41L106 17ZM165 8L446 9L483 12L516 17L559 28L590 40L612 51L641 69L643 72L656 80L660 85L662 85L666 90L668 90L691 112L691 114L701 123L705 130L714 139L748 192L764 226L779 268L789 307L798 361L802 408L802 479L798 523L790 571L778 618L767 650L749 690L747 691L742 703L740 704L730 723L704 758L674 789L672 789L666 796L664 796L649 809L619 828L588 843L555 855L518 864L476 870L424 873L154 872L155 855L159 836L170 810L180 795L194 780L220 762L431 762L476 758L509 751L538 741L564 728L587 712L610 690L610 688L625 671L640 647L659 606L669 575L680 523L684 488L686 440L685 402L680 354L673 317L661 277L653 257L631 217L628 215L617 198L611 193L611 191L587 168L568 154L541 139L511 128L484 122L428 117L231 117L208 102L185 77L179 64L177 63L170 45L166 27Z"></path></svg>
+          <div style="display:flex;flex-direction:column;flex:1;min-width:0;">
+              <input type="text" style="font-size:32px;line-height:1.1;height:40px;border:none;border-bottom:1px solid var(--color-border);border-left:1px solid var(--color-border);padding-left:6px;width:100%;outline:none;background:var(--color-bg-page);box-sizing:border-box;display:block;" id="char-name" value="Pebble">
+            <div style="display:flex;align-items:baseline;gap:3px;margin-top:2px;margin-bottom:6px;">
+              <span class="label heading-label">Character Name</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:row;align-items:flex-end;gap:0;">
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
+            <input type="text" style="padding-right:4px;width:calc(100% - 1px);border:none;border-bottom:1px solid var(--color-border);height:40px;box-sizing:border-box;font-size:20px;" id="char-class" value="Illusionist Wizard">
+            <div style="display:flex;align-items:baseline;gap:3px;margin-top:2px;margin-bottom:6px;">
+              <span class="label heading-label">Classes &amp; Subclasses</span>
+            </div>
+          </div>
+          <div class="level-circle-wrap" style="margin-left:0;flex-shrink:0;align-self:flex-end;position:relative;top:-5px;">
+            <div class="level-circle">
+              <svg viewbox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                <defs><path id="top-arc" d="M 6,24 A 18,18 0 0,1 42,24"></path><path id="bot-arc" d="M 4,24 A 20,20 0 0,0 44,24"></path></defs>
+                <text font-family="Arial,sans-serif" font-size="6" font-weight="bold" fill="var(--color-text-circle)" letter-spacing="0.5"><textpath href="#top-arc" startoffset="50%" text-anchor="middle" class="caps-label">Character</textpath></text>
+                <text font-family="Arial,sans-serif" font-size="6" font-weight="bold" fill="var(--color-text-circle)" letter-spacing="0.5" dy="2"><textpath href="#bot-arc" startoffset="50%" text-anchor="middle" class="caps-label">Level</textpath></text>
+              </svg>
+              <input type="text" id="level-field" value="4">
+            </div>
+          </div>
+        </div>
+      </div>
+
+<!-- PERSONALITY STRIP -->
+      <div class="personality-strip">
+        <div class="section">
+          <div class="section-title">Profile</div>
+          <div class="section-content">
+            <div class="box-field-row"><div class="box-field"><span class="field-caption">Species</span><input value="Dwarf" type="text" class="field-input line" id="char-species"></div></div>
+            <div class="box-field-row"><div class="box-field"><span class="field-caption">Background</span><input value="Criminal" type="text" class="field-input line" id="char-background"></div></div>
+            <div class="box-field-row"><div class="box-field"><span class="field-caption">Deity</span><input type="text" value="N/A" class="field-input line" id="char-deity"></div></div>
+            <div class="box-field box-field--no-border">
+              <div style="display:flex;flex-direction:row;align-items:center;gap:2px"><span class="field-caption">Languages</span></div>
+              <div>
+                <div style="position:relative;height:19px;border-bottom:1px solid var(--color-border-light);width:100%;"><span class="field-caption-faint" style="position:absolute;left:0;bottom:2px;">Native</span><input value="Dwarvish" id="lang-native" type="text" class="lang-input" style="padding-left:28px;padding-bottom:2px;position:absolute;bottom:-3px;left:0;"></div>
+                <div style="height:19px;border-bottom:1px solid var(--color-border-light);width:100%;"><input id="lang-known" value="Common" type="text" class="lang-input"></div>
+                <div style="height:19px;border-bottom:1px solid var(--color-border-light);width:100%;"><input id="lang-known2" value="Common Sign" type="text" class="lang-input"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="section appearance-section" style="display:flex;flex-direction:column;flex:1;">
+          <div class="section-title">Appearance</div>
+          <div id="appearance-lines" class="section-content">
+            <div class="line"><div class="box-field box-field--third"><span class="field-caption-faint">Age</span><input id="char-age" value="326" type="text" class="field-input-sm line-sm"></div><div class="box-field box-field--half"><span class="field-caption-faint">Gender</span><input id="char-gender" type="text" value="Male" class="field-input-sm line-sm"></div></div>
+            <div class="line"><div class="box-field box-field--half"><span class="field-caption-faint">Weight</span><input id="char-weight" type="text" class="field-input-sm line-sm" value="89kg"></div><div class="box-field box-field--half"><span class="field-caption-faint">Height</span><input id="char-height" type="text" class="field-input-sm line-sm" value="4 foot 6"></div></div>
+            <div class="line"><div class="box-field box-field--third"><span class="field-caption-faint">Eyes</span><input id="char-eyes" type="text" class="field-input-sm line-sm" value="Brown"></div><div class="box-field box-field--half"><span class="field-caption-faint">Hair</span><input id="char-hair" type="text" value="Grey" class="field-input-sm line-sm"></div></div>
+            <div class="line"><input id="char-appearance-1" type="text" class="field-input line" value="Skin weathered by years in the sun."></div>
+            <div class="line"><input id="char-appearance-2" type="text" class="field-input line" value="Visible scars on his face and hands."></div>
+            <div class="line"><input id="char-appearance-3" type="text" class="field-input line" value="A long grey beard."></div>
+            <div class="line"><input id="char-appearance-4" type="text" class="field-input line" value="Always seen in his purple traveling cloak."></div>
+            <div class="line"><input id="char-appearance-5" type="text" class="field-input line" value=""></div>
+          </div>
+        </div>
+        <div class="section rp-traits-stack">
+            <div id="personality-title" class="section-title" style="margin-bottom:0;position:relative;z-index:1;background:var(--color-bg-page);">Personality<span id="personality-alignment-slot"><span class="field-caption">Alignment</span><input type="text" id="char-alignment" value="CG"></span></div>
+            <div id="personality-content" class="section-content">
+                <div class="box-field-row"><div class="box-field"><div class="caption-row"><span class="field-caption">Ideal</span><span class="rp-nudge"></span></div><input id="char-ideal" type="text" class="field-input line" value="People are responsible, not organisations."></div></div>
+                <div class="box-field-row"><div class="box-field"><div class="caption-row"><span class="field-caption">Bond</span><span class="rp-nudge"></span></div><input id="char-bond" type="text" class="field-input line" value="My home, my nation."></div></div>
+                <div class="box-field-row"><div class="box-field"><div class="caption-row"><span class="field-caption">Flaw</span><span class="rp-nudge"></span></div><input id="char-flaw" type="text" class="field-input line" value="Can't leave something alone"></div></div>
+                <div class="box-field goal-cell">
+                    <div class="caption-row"><span class="field-caption">Goals</span></div>
+                    <div class="goal-line"><span class="field-caption-faint">S</span><input id="char-goal-short" type="text" class="field-input line" value="Investigate the continent"></div>
+                </div>
+                <div class="box-field goal-cell">
+                    <div class="caption-row"><span class="field-caption"> </span></div>
+                    <div class="goal-line"><span class="field-caption-faint">M</span><input id="char-goal-medium" type="text" class="field-input line" value="Protect the homeland"></div>
+                </div>
+                <div class="box-field goal-cell">
+                    <div class="caption-row"><span class="field-caption"> </span></div>
+                    <div class="goal-line"><span class="field-caption-faint">L</span><input id="char-goal-long" type="text" class="field-input line" value="Find a way to retire"></div>
+                </div>
+                <div class="box-field box-field--no-border">
+                    <div class="rp-cell"><div class="rp-adjective-wrap"><div class="caption-row"><span class="field-caption">Traits</span><span class="rp-nudge"></span></div><input id="trait-1-adj" type="text" class="rp-adjective" value="Snoopy"></div><span class="rp-arrow">→</span><div class="rp-sentence-wrap"><div class="rp-sentence-inner"><div class="caption-row"><span class="rp-prefix">I Always</span><span class="rp-nudge"></span></div><input id="trait-1-verb" type="text" class="rp-sentence" value="Open things even if I'm not supposed to."></div></div></div>
+                    <div class="rp-cell"><div class="rp-adjective-wrap"><input id="trait-2-adj" type="text" class="rp-adjective" value="Loyal"></div><span class="rp-arrow">→</span><div class="rp-sentence-wrap"><div class="rp-sentence-inner"><input id="trait-2-verb" type="text" class="rp-sentence" value="Will go to war for the people I care about."></div></div></div>
+                    <div class="rp-cell"><div class="rp-adjective-wrap"><input id="trait-3-adj" type="text" class="rp-adjective" value="Pragmatic"></div><span class="rp-arrow">→</span><div class="rp-sentence-wrap"><div class="rp-sentence-inner"><input id="trait-3-verb" type="text" class="rp-sentence" value="Do what is needed, not what I want."></div></div></div>
+                </div>
+            </div>
+        </div>
+      </div>
+
+      <!-- ABILITY BAND -->
+      <div class="ability-band-wrap">
+        <div class="ability-band">
+          <div class="ability-col">
+  <div class="ability-name">Strength</div>
+  <div class="ability-score-wrap"><span class="ability-score-label">Score</span><input id="score-str" type="number" min="1" max="30" value="10" tabindex="1" data-ability="str"></div>
+  <div class="ability-below">
+    <div class="ability-stat-cell"><span class="ability-stat-label">Mod</span><span class="ability-mod ability-stat-value" id="mod-str">+0</span></div>
+    <div class="ability-stat-cell ability-stat-right">
+      <div class="ability-save-header"><span class="ability-stat-label">Save</span><div class="pip--save" id="pip--save-str">P</div></div>
+      <div class="ability-save-row"><span class="save-val" id="save-str">+0</span></div>
+    </div>
+  </div>
+  <input id="ability-note-str" type="text" class="ability-note" value="">
+</div>
+<div class="ability-col">
+  <div class="ability-name">Dexterity</div>
+  <div class="ability-score-wrap"><span class="ability-score-label">Score</span><input id="score-dex" type="number" min="1" max="30" value="16" tabindex="2" data-ability="dex"></div>
+  <div class="ability-below">
+    <div class="ability-stat-cell"><span class="ability-stat-label">Mod</span><span class="ability-mod ability-stat-value" id="mod-dex">+3</span></div>
+    <div class="ability-stat-cell ability-stat-right">
+      <div class="ability-save-header"><span class="ability-stat-label">Save</span><div class="pip--save" id="pip--save-dex">P</div></div>
+      <div class="ability-save-row"><span class="save-val" id="save-dex">+3</span></div>
+    </div>
+  </div>
+  <input id="ability-note-dex" type="text" class="ability-note" value="">
+</div>
+<div class="ability-col">
+  <div class="ability-name">Constitution</div>
+  <div class="ability-score-wrap"><span class="ability-score-label">Score</span><input id="score-con" type="number" min="1" max="30" value="14" tabindex="3" data-ability="con"></div>
+  <div class="ability-below">
+    <div class="ability-stat-cell"><span class="ability-stat-label">Mod</span><span class="ability-mod ability-stat-value" id="mod-con">+2</span></div>
+    <div class="ability-stat-cell ability-stat-right">
+      <div class="ability-save-header"><span class="ability-stat-label">Save</span><div class="pip--save" id="pip--save-con">P</div></div>
+      <div class="ability-save-row"><span class="save-val" id="save-con">+2</span></div>
+    </div>
+  </div>
+  <input id="ability-note-con" type="text" class="ability-note" value="">
+</div>
+<div class="ability-col">
+  <div class="ability-name">Intelligence</div>
+  <div class="ability-score-wrap"><span class="ability-score-label">Score</span><input id="score-int" type="number" min="1" max="30" value="18" tabindex="4" data-ability="int"></div>
+  <div class="ability-below">
+    <div class="ability-stat-cell"><span class="ability-stat-label">Mod</span><span class="ability-mod ability-stat-value" id="mod-int">+4</span></div>
+    <div class="ability-stat-cell ability-stat-right">
+        <div class="ability-save-header"><span class="ability-stat-label">Save</span><div class="pip--save" id="pip--save-int" style="background-color: var(--color-border-pip); color: white;">P</div></div>
+      <div class="ability-save-row"><span class="save-val" id="save-int">+6</span></div>
+    </div>
+  </div>
+  <input id="ability-note-int" type="text" class="ability-note" value="">
+</div>
+<div class="ability-col">
+  <div class="ability-name">Wisdom</div>
+  <div class="ability-score-wrap"><span class="ability-score-label">Score</span><input id="score-wis" type="number" min="1" max="30" value="10" tabindex="5" data-ability="wis"></div>
+  <div class="ability-below">
+    <div class="ability-stat-cell"><span class="ability-stat-label">Mod</span><span class="ability-mod ability-stat-value" id="mod-wis">+0</span></div>
+    <div class="ability-stat-cell ability-stat-right">
+        <div class="ability-save-header"><span class="ability-stat-label">Save</span><div class="pip--save" id="pip--save-wis" style="background-color: var(--color-border-pip); color: white;">P</div></div>
+      <div class="ability-save-row"><span class="save-val" id="save-wis">+2</span></div>
+    </div>
+  </div>
+  <input id="ability-note-wis" type="text" class="ability-note" value="">
+</div>
+<div class="ability-col">
+  <div class="ability-name">Charisma</div>
+  <div class="ability-score-wrap"><span class="ability-score-label">Score</span><input id="score-cha" type="number" min="1" max="30" value="8" tabindex="6" data-ability="cha"></div>
+  <div class="ability-below">
+    <div class="ability-stat-cell"><span class="ability-stat-label">Mod</span><span class="ability-mod ability-stat-value" id="mod-cha">-1</span></div>
+    <div class="ability-stat-cell ability-stat-right">
+      <div class="ability-save-header"><span class="ability-stat-label">Save</span><div class="pip--save" id="pip--save-cha">P</div></div>
+      <div class="ability-save-row"><span class="save-val" id="save-cha">-1</span></div>
+    </div>
+  </div>
+  <input id="ability-note-cha" type="text" class="ability-note" value="">
+</div>
+        </div>
+        <div id="pb-triangle-wrap">
+          <div style="flex:1;"></div>
+          <div style="flex-shrink:0;pointer-events:all;transform:translateY(-10px);display:flex;flex-direction:column;align-items:center;position:relative;z-index:1;">
+            <svg viewbox="-8 -2 68 58" xmlns="http://www.w3.org/2000/svg" style="width:62px;height:62px;display:block;overflow:visible;">
+              <polygon points="26,2 58,52 -6,52" fill="var(--color-bg-page)" stroke="var(--color-border)" stroke-width="1.2" stroke-linejoin="round"></polygon>
+              <foreignobject x="10" y="18" width="32" height="20"><input xmlns="http://www.w3.org/1999/xhtml" type="text" id="prof-bonus" value="+2" tabindex="7" style="font-weight:bold;width:32px;height:20px;text-align:center;border:none;padding:0;vertical-align:middle;"></foreignobject>
+              <text font-size="5.5" font-weight="bold" fill="var(--color-text)" text-anchor="middle" x="26" y="44" letter-spacing="0.2" class="caps-label">Proficiency</text>
+              <text font-size="5.5" font-weight="bold" fill="var(--color-text)" text-anchor="middle" x="26" y="50" letter-spacing="0.2" class="caps-label">Bonus</text>
+            </svg>
+          </div>
+          <div style="flex:1;"></div>
+        </div>
+      </div>
+
+      <!-- LOWER SECTION -->
+      <div class="lower lower--modcircle">
+        <!-- LEFT COLUMN -->
+        <div class="lower-col left-col section">
+          <div class="section">
+            <div class="section-title">Skills</div>
+            <div class="section-content" style="overflow:visible;">
+              <div class="tool-header-row skills-header">
+                <span class="field-caption-sm skills-header-bonus">Bonus</span>
+                <span class="field-caption-sm" style="flex:1;flex-shrink:0;"></span>
+                <span class="field-caption-sm skills-header-total">Total</span>
+              </div>
+
+              <div id="skills-list" class="skills-list" style="overflow:visible;">
+                <div class="skill-group skill-group--modcircle" data-mod-group="str"><div class="mod-circle" data-mod-circle="str"><span class="mod-circle-label mod-circle-label--top">STR</span><span class="mod-circle-val" data-mod-circle-val="str">+0</span><span class="mod-circle-label mod-circle-label--bottom">Mod</span></div><div class="check-row" data-skill="Athletics" data-attr="str" style="border-bottom:none;"><svg width="18" height="13" viewbox="0 0 18 13" class="skill-pip-svg" style="flex-shrink:0;overflow:visible;display:block;vertical-align:middle;"><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-bg-page)"></polygon><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-border-pip)" opacity="0"></polygon><circle cx="6.5" cy="6.5" r="6.1" fill="var(--color-bg-page)" stroke="none"></circle><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 0 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 1 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><circle cx="6.5" cy="6.5" r="5.7" fill="none" stroke="var(--color-border-pip)" stroke-width="0.8"></circle><line x1="6.5" y1="1.5" x2="6.5" y2="11.5" stroke="var(--color-border-pip)" stroke-width="0.5" opacity="0.2"></line></svg><input type="text" class="check-bonus" id="skill-Athletics" value="-" style="border-bottom:none;"><span class="check-name">Athletics</span><span class="skill-total" id="skill-total-Athletics" style="border-bottom:none;">+0</span></div></div>
+<div class="skill-group skill-group--modcircle skill-group--bordered" data-mod-group="dex"><div class="mod-circle" data-mod-circle="dex"><span class="mod-circle-label mod-circle-label--top">DEX</span><span class="mod-circle-val" data-mod-circle-val="dex">+3</span><span class="mod-circle-label mod-circle-label--bottom">Mod</span></div><div class="check-row" data-skill="Acrobatics" data-attr="dex" style="border-bottom:none;"><svg width="18" height="13" viewbox="0 0 18 13" class="skill-pip-svg" style="flex-shrink:0;overflow:visible;display:block;vertical-align:middle;"><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-bg-page)"></polygon><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-border-pip)" opacity="0"></polygon><circle cx="6.5" cy="6.5" r="6.1" fill="var(--color-bg-page)" stroke="none"></circle><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 0 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 1 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><circle cx="6.5" cy="6.5" r="5.7" fill="none" stroke="var(--color-border-pip)" stroke-width="0.8"></circle><line x1="6.5" y1="1.5" x2="6.5" y2="11.5" stroke="var(--color-border-pip)" stroke-width="0.5" opacity="0.2"></line></svg><input type="text" class="check-bonus" id="skill-Acrobatics" value="-"><span class="check-name">Acrobatics</span><span class="skill-total" id="skill-total-Acrobatics">+3</span></div>
+<div class="check-row" data-skill="Sleight of Hand" data-attr="dex" style="border-bottom:none;"><svg width="18" height="13" viewbox="0 0 18 13" class="skill-pip-svg" style="flex-shrink:0;overflow:visible;display:block;vertical-align:middle;"><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-bg-page)"></polygon><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-border-pip)" opacity="0"></polygon><circle cx="6.5" cy="6.5" r="6.1" fill="var(--color-bg-page)" stroke="none"></circle><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 0 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 1 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><circle cx="6.5" cy="6.5" r="5.7" fill="none" stroke="var(--color-border-pip)" stroke-width="0.8"></circle><line x1="6.5" y1="1.5" x2="6.5" y2="11.5" stroke="var(--color-border-pip)" stroke-width="0.5" opacity="0.2"></line></svg><input type="text" class="check-bonus" id="skill-Sleight-of-Hand" value="+2"><span class="check-name">Sleight of Hand</span><span class="skill-total" id="skill-total-Sleight-of-Hand">+5</span></div>
+<div class="check-row" data-skill="Stealth" data-attr="dex" style="border-bottom:none;"><svg width="18" height="13" viewbox="0 0 18 13" class="skill-pip-svg" style="flex-shrink:0;overflow:visible;display:block;vertical-align:middle;"><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-bg-page)"></polygon><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-border-pip)" opacity="0"></polygon><circle cx="6.5" cy="6.5" r="6.1" fill="var(--color-bg-page)" stroke="none"></circle><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 0 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 1 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><circle cx="6.5" cy="6.5" r="5.7" fill="none" stroke="var(--color-border-pip)" stroke-width="0.8"></circle><line x1="6.5" y1="1.5" x2="6.5" y2="11.5" stroke="var(--color-border-pip)" stroke-width="0.5" opacity="0.2"></line></svg><input type="text" class="check-bonus" id="skill-Stealth" value="+2" style="border-bottom:none;"><span class="stealth-name-wrap"><span class="check-name">Stealth</span><span class="skill-total" id="skill-total-Stealth" style="border-bottom:none;">+5</span></span></div></div>
+<div class="skill-group skill-group--modcircle skill-group--note skill-group--bordered" data-mod-group="con"><div class="mod-circle" data-mod-circle="con"><span class="mod-circle-label mod-circle-label--top">CON</span><span class="mod-circle-val" data-mod-circle-val="con">+2</span><span class="mod-circle-label mod-circle-label--bottom">Mod</span></div><div class="skill-group-note"><span class="caps-label">For skills under duress or sustained effort</span></div></div>
+<div class="skill-group skill-group--modcircle skill-group--bordered" data-mod-group="int"><div class="mod-circle" data-mod-circle="int"><span class="mod-circle-label mod-circle-label--top">INT</span><span class="mod-circle-val" data-mod-circle-val="int">+4</span><span class="mod-circle-label mod-circle-label--bottom">Mod</span></div><div class="check-row" data-skill="Arcana" data-attr="int" style="border-bottom:none;"><svg width="18" height="13" viewbox="0 0 18 13" class="skill-pip-svg" style="flex-shrink:0;overflow:visible;display:block;vertical-align:middle;"><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-bg-page)"></polygon><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-border-pip)" opacity="0"></polygon><circle cx="6.5" cy="6.5" r="6.1" fill="var(--color-bg-page)" stroke="none"></circle><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 0 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 1 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><circle cx="6.5" cy="6.5" r="5.7" fill="none" stroke="var(--color-border-pip)" stroke-width="0.8"></circle><line x1="6.5" y1="1.5" x2="6.5" y2="11.5" stroke="var(--color-border-pip)" stroke-width="0.5" opacity="0.2"></line></svg><input type="text" class="check-bonus" id="skill-Arcana" value="+2"><span class="check-name">Arcana</span><span class="skill-total" id="skill-total-Arcana">+6</span></div>
+<div class="check-row" data-skill="History" data-attr="int" style="border-bottom:none;"><svg width="18" height="13" viewbox="0 0 18 13" class="skill-pip-svg" style="flex-shrink:0;overflow:visible;display:block;vertical-align:middle;"><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-bg-page)"></polygon><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-border-pip)" opacity="0"></polygon><circle cx="6.5" cy="6.5" r="6.1" fill="var(--color-bg-page)" stroke="none"></circle><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 0 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 1 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><circle cx="6.5" cy="6.5" r="5.7" fill="none" stroke="var(--color-border-pip)" stroke-width="0.8"></circle><line x1="6.5" y1="1.5" x2="6.5" y2="11.5" stroke="var(--color-border-pip)" stroke-width="0.5" opacity="0.2"></line></svg><input type="text" class="check-bonus" id="skill-History" value="—"><span class="check-name">History</span><span class="skill-total" id="skill-total-History">+4</span></div>
+<div class="check-row" data-skill="Investigation" data-attr="int" style="border-bottom:none;"><svg width="18" height="13" viewbox="0 0 18 13" class="skill-pip-svg" style="flex-shrink:0;overflow:visible;display:block;vertical-align:middle;"><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-bg-page)"></polygon><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-border-pip)" opacity="0"></polygon><circle cx="6.5" cy="6.5" r="6.1" fill="var(--color-bg-page)" stroke="none"></circle><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 0 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 1 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><circle cx="6.5" cy="6.5" r="5.7" fill="none" stroke="var(--color-border-pip)" stroke-width="0.8"></circle><line x1="6.5" y1="1.5" x2="6.5" y2="11.5" stroke="var(--color-border-pip)" stroke-width="0.5" opacity="0.2"></line></svg><input type="text" class="check-bonus" id="skill-Investigation" value="+4"><span class="check-name">Investigation</span><span class="skill-total" id="skill-total-Investigation">+8</span></div>
+<div class="check-row" data-skill="Nature" data-attr="int" style="border-bottom:none;"><svg width="18" height="13" viewbox="0 0 18 13" class="skill-pip-svg" style="flex-shrink:0;overflow:visible;display:block;vertical-align:middle;"><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-bg-page)"></polygon><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-border-pip)" opacity="0"></polygon><circle cx="6.5" cy="6.5" r="6.1" fill="var(--color-bg-page)" stroke="none"></circle><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 0 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 1 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><circle cx="6.5" cy="6.5" r="5.7" fill="none" stroke="var(--color-border-pip)" stroke-width="0.8"></circle><line x1="6.5" y1="1.5" x2="6.5" y2="11.5" stroke="var(--color-border-pip)" stroke-width="0.5" opacity="0.2"></line></svg><input type="text" class="check-bonus" id="skill-Nature" value="—"><span class="check-name">Nature</span><span class="skill-total" id="skill-total-Nature">+4</span></div>
+<div class="check-row" data-skill="Religion" data-attr="int" style="border-bottom:none;"><svg width="18" height="13" viewbox="0 0 18 13" class="skill-pip-svg" style="flex-shrink:0;overflow:visible;display:block;vertical-align:middle;"><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-bg-page)"></polygon><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-border-pip)" opacity="0"></polygon><circle cx="6.5" cy="6.5" r="6.1" fill="var(--color-bg-page)" stroke="none"></circle><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 0 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 1 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><circle cx="6.5" cy="6.5" r="5.7" fill="none" stroke="var(--color-border-pip)" stroke-width="0.8"></circle><line x1="6.5" y1="1.5" x2="6.5" y2="11.5" stroke="var(--color-border-pip)" stroke-width="0.5" opacity="0.2"></line></svg><input type="text" class="check-bonus" id="skill-Religion" value="—" style="border-bottom:none;"><span class="check-name">Religion</span><span class="skill-total" id="skill-total-Religion" style="border-bottom:none;">+4</span></div></div>
+<div class="skill-group skill-group--modcircle skill-group--bordered" data-mod-group="wis"><div class="mod-circle" data-mod-circle="wis"><span class="mod-circle-label mod-circle-label--top">WIS</span><span class="mod-circle-val" data-mod-circle-val="wis">+0</span><span class="mod-circle-label mod-circle-label--bottom">Mod</span></div><div class="check-row" data-skill="Animal Handling" data-attr="wis" style="border-bottom:none;"><svg width="18" height="13" viewbox="0 0 18 13" class="skill-pip-svg" style="flex-shrink:0;overflow:visible;display:block;vertical-align:middle;"><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-bg-page)"></polygon><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-border-pip)" opacity="0"></polygon><circle cx="6.5" cy="6.5" r="6.1" fill="var(--color-bg-page)" stroke="none"></circle><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 0 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 1 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><circle cx="6.5" cy="6.5" r="5.7" fill="none" stroke="var(--color-border-pip)" stroke-width="0.8"></circle><line x1="6.5" y1="1.5" x2="6.5" y2="11.5" stroke="var(--color-border-pip)" stroke-width="0.5" opacity="0.2"></line></svg><input type="text" class="check-bonus" id="skill-Animal-Handling" value="—"><span class="check-name">Animal Handling</span><span class="skill-total" id="skill-total-Animal-Handling">+0</span></div>
+<div class="check-row" data-skill="Insight" data-attr="wis" style="border-bottom:none;"><svg width="18" height="13" viewbox="0 0 18 13" class="skill-pip-svg" style="flex-shrink:0;overflow:visible;display:block;vertical-align:middle;"><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-bg-page)"></polygon><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-border-pip)" opacity="0"></polygon><circle cx="6.5" cy="6.5" r="6.1" fill="var(--color-bg-page)" stroke="none"></circle><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 0 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 1 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><circle cx="6.5" cy="6.5" r="5.7" fill="none" stroke="var(--color-border-pip)" stroke-width="0.8"></circle><line x1="6.5" y1="1.5" x2="6.5" y2="11.5" stroke="var(--color-border-pip)" stroke-width="0.5" opacity="0.2"></line></svg><input type="text" class="check-bonus" id="skill-Insight" value="—"><span class="check-name">Insight</span><span class="skill-total" id="skill-total-Insight">+0</span></div>
+<div class="check-row" data-skill="Medicine" data-attr="wis" style="border-bottom:none;"><svg width="18" height="13" viewbox="0 0 18 13" class="skill-pip-svg" style="flex-shrink:0;overflow:visible;display:block;vertical-align:middle;"><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-bg-page)"></polygon><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-border-pip)" opacity="0"></polygon><circle cx="6.5" cy="6.5" r="6.1" fill="var(--color-bg-page)" stroke="none"></circle><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 0 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 1 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><circle cx="6.5" cy="6.5" r="5.7" fill="none" stroke="var(--color-border-pip)" stroke-width="0.8"></circle><line x1="6.5" y1="1.5" x2="6.5" y2="11.5" stroke="var(--color-border-pip)" stroke-width="0.5" opacity="0.2"></line></svg><input type="text" class="check-bonus" id="skill-Medicine" value="—"><span class="check-name">Medicine</span><span class="skill-total" id="skill-total-Medicine">+0</span></div>
+<div class="check-row" data-skill="Perception" data-attr="wis" style="border-bottom:none;"><svg width="18" height="13" viewbox="0 0 18 13" class="skill-pip-svg" style="flex-shrink:0;overflow:visible;display:block;vertical-align:middle;"><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-bg-page)"></polygon><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-border-pip)" opacity="0"></polygon><circle cx="6.5" cy="6.5" r="6.1" fill="var(--color-bg-page)" stroke="none"></circle><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 0 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 1 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><circle cx="6.5" cy="6.5" r="5.7" fill="none" stroke="var(--color-border-pip)" stroke-width="0.8"></circle><line x1="6.5" y1="1.5" x2="6.5" y2="11.5" stroke="var(--color-border-pip)" stroke-width="0.5" opacity="0.2"></line></svg><input type="text" class="check-bonus" id="skill-Perception" value="—"><span class="check-name">Perception</span><span class="skill-total" id="skill-total-Perception">+0</span></div>
+<div class="check-row" data-skill="Survival" data-attr="wis" style="border-bottom:none;"><svg width="18" height="13" viewbox="0 0 18 13" class="skill-pip-svg" style="flex-shrink:0;overflow:visible;display:block;vertical-align:middle;"><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-bg-page)"></polygon><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-border-pip)" opacity="0"></polygon><circle cx="6.5" cy="6.5" r="6.1" fill="var(--color-bg-page)" stroke="none"></circle><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 0 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 1 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><circle cx="6.5" cy="6.5" r="5.7" fill="none" stroke="var(--color-border-pip)" stroke-width="0.8"></circle><line x1="6.5" y1="1.5" x2="6.5" y2="11.5" stroke="var(--color-border-pip)" stroke-width="0.5" opacity="0.2"></line></svg><input type="text" class="check-bonus" id="skill-Survival" value="—" style="border-bottom:none;"><span class="check-name">Survival</span><span class="skill-total" id="skill-total-Survival" style="border-bottom:none;">+0</span></div></div>
+<div class="skill-group skill-group--modcircle skill-group--bordered" data-mod-group="cha"><div class="mod-circle" data-mod-circle="cha"><span class="mod-circle-label mod-circle-label--top">CHA</span><span class="mod-circle-val" data-mod-circle-val="cha">-1</span><span class="mod-circle-label mod-circle-label--bottom">Mod</span></div><div class="check-row" data-skill="Deception" data-attr="cha" style="border-bottom:none;"><svg width="18" height="13" viewbox="0 0 18 13" class="skill-pip-svg" style="flex-shrink:0;overflow:visible;display:block;vertical-align:middle;"><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-bg-page)"></polygon><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-border-pip)" opacity="0"></polygon><circle cx="6.5" cy="6.5" r="6.1" fill="var(--color-bg-page)" stroke="none"></circle><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 0 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 1 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><circle cx="6.5" cy="6.5" r="5.7" fill="none" stroke="var(--color-border-pip)" stroke-width="0.8"></circle><line x1="6.5" y1="1.5" x2="6.5" y2="11.5" stroke="var(--color-border-pip)" stroke-width="0.5" opacity="0.2"></line></svg><input type="text" class="check-bonus" id="skill-Deception" value="—"><span class="check-name">Deception</span><span class="skill-total" id="skill-total-Deception">-1</span></div>
+<div class="check-row" data-skill="Intimidation" data-attr="cha" style="border-bottom:none;"><svg width="18" height="13" viewbox="0 0 18 13" class="skill-pip-svg" style="flex-shrink:0;overflow:visible;display:block;vertical-align:middle;"><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-bg-page)"></polygon><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-border-pip)" opacity="0"></polygon><circle cx="6.5" cy="6.5" r="6.1" fill="var(--color-bg-page)" stroke="none"></circle><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 0 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 1 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><circle cx="6.5" cy="6.5" r="5.7" fill="none" stroke="var(--color-border-pip)" stroke-width="0.8"></circle><line x1="6.5" y1="1.5" x2="6.5" y2="11.5" stroke="var(--color-border-pip)" stroke-width="0.5" opacity="0.2"></line></svg><input type="text" class="check-bonus" id="skill-Intimidation" value="—"><span class="check-name">Intimidation</span><span class="skill-total" id="skill-total-Intimidation">-1</span></div>
+<div class="check-row" data-skill="Performance" data-attr="cha" style="border-bottom:none;"><svg width="18" height="13" viewbox="0 0 18 13" class="skill-pip-svg" style="flex-shrink:0;overflow:visible;display:block;vertical-align:middle;"><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-bg-page)"></polygon><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-border-pip)" opacity="0"></polygon><circle cx="6.5" cy="6.5" r="6.1" fill="var(--color-bg-page)" stroke="none"></circle><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 0 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 1 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><circle cx="6.5" cy="6.5" r="5.7" fill="none" stroke="var(--color-border-pip)" stroke-width="0.8"></circle><line x1="6.5" y1="1.5" x2="6.5" y2="11.5" stroke="var(--color-border-pip)" stroke-width="0.5" opacity="0.2"></line></svg><input type="text" class="check-bonus" id="skill-Performance" value="—"><span class="check-name">Performance</span><span class="skill-total" id="skill-total-Performance">-1</span></div>
+<div class="check-row" data-skill="Persuasion" data-attr="cha"><svg width="18" height="13" viewbox="0 0 18 13" class="skill-pip-svg" style="flex-shrink:0;overflow:visible;display:block;vertical-align:middle;"><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-bg-page)"></polygon><polygon points="6.5,0.75 19.5,6.5 6.5,12.25" stroke="var(--color-border-pip)" stroke-width="0.8" stroke-linejoin="round" fill="var(--color-border-pip)" opacity="0"></polygon><circle cx="6.5" cy="6.5" r="6.1" fill="var(--color-bg-page)" stroke="none"></circle><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 0 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><path d="M 6.5 0.7999999999999998 A 5.7 5.7 0 0 1 6.5 12.2 Z" fill="var(--color-border-pip)" opacity="0"></path><circle cx="6.5" cy="6.5" r="5.7" fill="none" stroke="var(--color-border-pip)" stroke-width="0.8"></circle><line x1="6.5" y1="1.5" x2="6.5" y2="11.5" stroke="var(--color-border-pip)" stroke-width="0.5" opacity="0.2"></line></svg><input type="text" class="check-bonus" id="skill-Persuasion" value="—"><span class="check-name">Persuasion</span><span class="skill-total" id="skill-total-Persuasion">-1</span></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section" id="training-section">
+            <div class="section-title">Training &amp; Proficiencies</div>
+            <div class="section-content">
+              <div class="box-field-row box-field--no-border" style="align-items:start;">
+                <div class="box-field prof-header-box"><span class="field-caption">Armor</span></div>
+                <div class="box-field"><div class="prof-pip-grid">
+                        <label class="field-caption-sm prof-pip-label"><span class="pip" style="background-color: grey;"></span>Light</label>
+                  <label class="field-caption-sm prof-pip-label"><div class="pip"></div>Heavy</label>
+                  <label class="field-caption-sm prof-pip-label"><div class="pip"></div>Medium</label>
+                  <label class="field-caption-sm prof-pip-label"><div class="pip"></div>Shields</label>
+                </div></div>
+              </div>
+              <div class="prof-divider"></div>
+              <div class="box-field-row box-field--auto-height" style="align-items:center;">
+                <div class="box-field box-field--auto-height prof-header-box"><span class="field-caption">Weapons</span></div>
+                <div class="box-field box-field--auto-height"><div class="prof-pip-grid">
+                        <label class="field-caption-sm prof-pip-label"><div class="pip" style="background-color: gray;"></div>Simple</label>
+                  <label class="field-caption-sm prof-pip-label"><div class="pip"></div>Martial</label>
+                </div></div>
+              </div>
+              <div class="box-field-col box-field--no-border" style="padding-top:2px;">
+                <div class="box-field">
+                  <span class="field-caption">Other Proficiencies &amp; Masteries</span>
+                  <div class="line line-sm"><input id="prof-other" type="text" class="field-input-sm line-sm" value="Thieves' Tools"></div>
+                  <div class="line line-sm"><input id="misc-field-1" type="text" class="field-input-sm line-sm" value=""></div>
+                  <div class="line line-sm"><input id="misc-field-2" type="text" class="field-input-sm line-sm" value=""></div>
+                  <div class="line line-sm"><input id="misc-field-3" type="text" class="field-input-sm line-sm" value=""></div>
+                  <div class="line line-sm"><input id="misc-field-4" type="text" class="field-input-sm line-sm" value=""></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">Awareness</div>
+            <div class="section-content">
+              <div id="awareness-row" class="box-field-row box-field--no-border" style="margin-bottom:-2px;">
+                <div id="awareness-passives" class="box-field">
+                  <div class="awareness-eye-wrap">
+                    <svg xmlns="http://www.w3.org/2000/svg" style="width:51px;height:51px;display:block;" viewbox="-2 0 54 50"><path d="M 0,25 Q 7,2 25,2 Q 43,2 50,25 Q 43,48 25,48 Q 7,48 0,25 Z" fill="var(--color-bg-page)" stroke="var(--color-border)" stroke-width="1.5"></path></svg>
+                    <div class="awareness-passive-label"><div class="pass-perc-caption">Passive</div><div class="pass-perc-caption">Perception</div></div>
+                    <input type="text" id="pass-perc" value="10" class="awareness-passive-value">
+                  </div>
+                  <div class="awareness-sub-row">
+                    <div class="box-field box-field--vcenter box-field--no-border line line-sm awareness-sub-cell">
+                      <svg width="11" height="14" viewbox="0 2 20 24" style="display:block;flex-shrink:0;"><rect x="1" y="11" width="16" height="10" rx="2" ry="2" fill="var(--color-bg-page)" stroke="var(--color-text-muted)" stroke-width="1.1"></rect><path d="M 4,21 L 2,24 L 8,21" fill="var(--color-bg-page)" stroke="var(--color-text-muted)" stroke-width="1.1" stroke-linejoin="round"></path><g transform="translate(4, 0) scale(0.78)"><path d="M 10 2 C 5 2 2 5.5 2 9.5 C 2 12.5 3.5 14.5 6 16 L 6 18 L 14 18 L 14 16 C 16.5 14.5 18 12.5 18 9.5 C 18 5.5 15 2 10 2 Z" fill="var(--color-bg-page)" stroke="var(--color-text-muted)" stroke-width="1.5"></path><line x1="7" y1="13" x2="10" y2="11" stroke="var(--color-text-muted)" stroke-width="1.1"></line><line x1="13" y1="13" x2="10" y2="11" stroke="var(--color-text-muted)" stroke-width="1.1"></line><line x1="6" y1="19" x2="14" y2="19" stroke="var(--color-text-muted)" stroke-width="1.4"></line><line x1="6.5" y1="21" x2="13.5" y2="21" stroke="var(--color-text-muted)" stroke-width="1.4"></line><line x1="8" y1="22.5" x2="12" y2="22.5" stroke="var(--color-text-muted)" stroke-width="1.4"></line></g></svg>
+                      <input type="text" id="pass-ins" value="10" class="awareness-passive-input">
+                    </div>
+                    <div class="box-field box-field--vcenter box-field--no-border line line-sm awareness-sub-cell">
+                      <svg viewbox="0 -2 20 24" width="11" height="14" style="display:block;flex-shrink:0;margin-bottom:1px;"><circle cx="9" cy="8" r="7" fill="none" stroke="var(--color-text-muted)" stroke-width="1.4"></circle><circle cx="9" cy="8" r="5.5" fill="none" stroke="var(--color-text-muted)" stroke-width="0.5"></circle><path d="M 5.5 5 Q 6.5 4 8 4.5" fill="none" stroke="var(--color-text-muted)" stroke-width="0.9" stroke-linecap="round"></path><path d="M 5 6.5 Q 5 5.5 5.5 5" fill="none" stroke="var(--color-text-muted)" stroke-width="0.7" stroke-linecap="round"></path><line x1="14" y1="13" x2="18" y2="19" stroke="var(--color-text-muted)" stroke-width="2.0" stroke-linecap="round"></line><line x1="15.5" y1="15.5" x2="16.3" y2="14.7" stroke="var(--color-bg-page)" stroke-width="0.7"></line></svg>
+                      <input type="text" id="pass-inv" value="18" class="awareness-passive-input">
+                    </div>
+                  </div>
+                </div>
+                <div id="awareness-senses" class="box-field">
+                  <span class="field-caption">Sight &amp; Senses</span>
+                  <div class="awareness-darkvision-row line line-sm"><span class="field-caption-sm awareness-darkvision-label">Darkvision</span><input id="char-darkvision" type="text" class="awareness-darkvision-input" value="60"><span class="field-caption-sm awareness-darkvision-ft">ft</span></div>
+                  <div class="line line-sm"><input id="char-senses-2" type="text" class="field-input-sm line-sm" value=""></div>
+                  <div class="line line-sm"><input id="char-senses-3" type="text" class="field-input-sm line-sm" value=""></div>
+                  <div class="line line-sm"><input id="char-senses-4" type="text" class="field-input-sm line-sm" value=""></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CENTRE COLUMN -->
+        <div class="lower-col centre-col">
+          <div class="section">
+            <div class="section-title action-section-header">
+              <span>Actions</span>
+            </div>
+            <div id="actions-rows" class="section-content"><div class="action-row line line--rule"><input id="action-1-name" type="text" class="field-input action-input action-input--name" placeholder="Name…" value="Dagger"><input id="action-1-detail" type="text" class="field-input action-input" placeholder="Details…" value="+5 | 1d4 + 3 Prc | 20/60 ft"><input id="action-1-uses" type="text" class="field-input action-input action-input--uses" placeholder="2/S" value=""></div>
+                <div class="action-row line line--rule"><input id="action-2-name" type="text" class="field-input action-input action-input--name" value="True Strike (Dagger)"><input id="action-2-detail" type="text" class="field-input action-input" value="+6 | 1d4 + 4 Prc/Rad | 20/60ft."><input id="action-2-uses" type="text" class="field-input action-input action-input--uses" value=""></div>
+                <div class="action-row line line--rule"><input id="action-3-name" type="text" class="field-input action-input action-input--name" value="Mind Sliver"><input id="action-3-detail" type="text" class="field-input action-input" value="Int save | 1d6 Psy + −1d4 to next save | 60 ft"><input id="action-3-uses" type="text" class="field-input action-input action-input--uses" value=""></div>
+<div class="action-row line line--rule"><input id="action-4-name" type="text" class="field-input action-input action-input--name" value="Mage Hand"><input id="action-4-detail" type="text" class="field-input action-input" value="Floating hand to manupulate objects | 10 turns | 30ft"><input id="action-4-uses" type="text" class="field-input action-input action-input--uses" value=""></div>
+<div class="action-row line line--rule"><input id="action-5-name" type="text" class="field-input action-input action-input--name" value="Prestidigation"><input id="action-5-detail" type="text" class="field-input action-input" value="Sensory, Fire, Clean, Minor Sense/Create"><input id="action-5-uses" type="text" class="field-input action-input action-input--uses" value=""></div>
+<div class="action-row line line--rule"><input id="action-6-name" type="text" class="field-input action-input action-input--name" value="Message"><input id="action-6-detail" type="text" class="field-input action-input" value="Whiper to a creature in Range (can be hidden) | 120ft"><input id="action-6-uses" type="text" class="field-input action-input action-input--uses" value=""></div>
+<div class="action-row line line--rule"><input id="action-7-name" type="text" class="field-input action-input action-input--name" value=""><input id="action-7-detail" type="text" class="field-input action-input" value=""><input id="action-7-uses" type="text" class="field-input action-input action-input--uses" value=""></div>
+<div class="action-row line line--rule"><input id="action-8-name" type="text" class="field-input action-input action-input--name" value=""><input id="action-8-detail" type="text" class="field-input action-input" value=""><input id="action-8-uses" type="text" class="field-input action-input action-input--uses" value=""></div></div>
+          </div>
+          <div class="section">
+              <div class="section-title action-section-header"><span class="section-title--no-border">Bonus Actions</span></div>
+              <div id="bonus-rows" class="section-content">
+                  <div class="action-row line line--rule">
+                      <input id="bonus-1-name" type="text" class="field-input action-input action-input--name" value="Minor Illusion">
+                      <input id="bonus-1-detail" type="text" class="field-input action-input" value="Int S |Sound + object image (5-ft cube) | 10 turns | 90 ft">
+                      <!-- <input id="bonus-1-uses" type="text" class="field-input action-input action-input--uses"> -->
+                  </div>
+                  <div class="action-row line line--rule">
+                      <input id="bonus-2-name" type="text" class="field-input action-input action-input--name" value="Stone Cunning">
+                      <input id="bonus-2-detail" type="text" class="field-input action-input" value="Blind Vision on Stone | 60 turns | 60 ft">
+                      <input id="bonus-2-uses" type="text" class="field-input action-input action-input--uses" value="2/day">
+                  </div>
+                  <div class="action-row line line--rule">
+                      <input id="bonus-3-name" type="text" class="field-input action-input action-input--name" value="">
+                      <input id="bonus-3-detail" type="text" class="field-input action-input" value="">
+                      <input id="bonus-3-uses" type="text" class="field-input action-input action-input--uses" value="">
+                  </div>
+                  <div class="action-row line line--rule">
+                      <input id="bonus-4-name" type="text" class="field-input action-input action-input--name" value="">
+                      <input id="bonus-4-detail" type="text" class="field-input action-input" value="">
+                      <input id="bonus-4-uses" type="text" class="field-input action-input action-input--uses" value="">
+                  </div>
+                  <div class="action-row line line--rule">
+                      <input id="bonus-5-name" type="text" class="field-input action-input action-input--name" value="">
+                      <input id="bonus-5-detail" type="text" class="field-input action-input" value="">
+                      <input id="bonus-5-uses" type="text" class="field-input action-input action-input--uses" value="">
+                  </div>
+              </div>
+          </div>
+
+          <div class="section features-section">
+              <div class="section-title action-section-header"><span class="section-title--no-border">Features</span></div>
+                  <div class="action-row line line--rule">
+                      <input id="feature-track-1" type="text" class="field-input action-input action-input--name" value="Initiative Swap">
+                      <input id="feature-1-detail" type="text" class="field-input action-input" value="Swap initiative with a willing character">
+                      <input id="feature-1-uses" type="text" class="field-input action-input action-input--uses" value="">
+                      <div class="action-pip-wrap"></div>
+                  </div>
+                  <div class="action-row line line--rule">
+                      <input id="feature-track-2" type="text" class="field-input action-input action-input--name" value="Dwarven Resiliance">
+                      <input id="feature-2-detail" type="text" class="field-input action-input" value="Advantage against poision">
+                      <input id="feature-2-uses" type="text" class="field-input action-input action-input--uses" value="">
+                  </div>
+                  <div class="action-row line line--rule">
+                      <input id="feature-track-3" type="text" class="field-input action-input action-input--name" value="Far Sight">
+                      <input id="feature-3-detail" type="text" class="field-input action-input" value="See through weather sight extended to 5 miles">
+                      <input id="feature-3-uses" type="text" class="field-input action-input action-input--uses" value="">
+                  </div>
+                  <div class="action-row line line--rule">
+                      <input id="feature-track-4" type="text" class="field-input action-input action-input--name" value="Drake Knowledge">
+                      <input id="feature-4-detail" type="text" class="field-input action-input" value="Advantage on checks about Drakes">
+                      <input id="feature-4-uses" type="text" class="field-input action-input action-input--uses" value="">
+                  </div>
+                  <div class="action-row line line--rule">
+                      <input id="feature-track-5" type="text" class="field-input action-input action-input--name" value="Illusion Savant">
+                      <input id="feature-5-detail" type="text" class="field-input action-input" value="No need for verbal components on illusions">
+                      <input id="feature-5-uses" type="text" class="field-input action-input action-input--uses" value="">
+                  </div>
+                  <div class="action-row line line--rule">
+                      <input id="feature-track-6" type="text" class="field-input action-input action-input--name" value="">
+                      <input id="feature-6-detail" type="text" class="field-input action-input" value="">
+                      <input id="feature-6-uses" type="text" class="field-input action-input action-input--uses" value="">
+                  </div>
+                  <div class="action-row line line--rule">
+                      <input id="feature-track-7" type="text" class="field-input action-input action-input--name" value="">
+                      <input id="feature-7-detail" type="text" class="field-input action-input" value="">
+                      <input id="feature-7-uses" type="text" class="field-input action-input action-input--uses" value="">
+                  </div>
+
+                  <div class="action-row line line--rule">
+                      <input id="feature-track-8" type="text" class="field-input action-input action-input--name" value="">
+                      <input id="feature-8-detail" type="text" class="field-input action-input" value="">
+                      <input id="feature-8-uses" type="text" class="field-input action-input action-input--uses" value="">
+                  </div>
+                  <div class="action-row line line--rule">
+                      <input id="feature-track-9" type="text" class="field-input action-input action-input--name" value="">
+                      <input id="feature-9-detail" type="text" class="field-input action-input" value="">
+                      <input id="feature-9-uses" type="text" class="field-input action-input action-input--uses" value="">
+                  </div>
+                  <div class="action-row line line--rule">
+                      <input id="feature-track-10" type="text" class="field-input action-input action-input--name" value="">
+                      <input id="feature-10-detail" type="text" class="field-input action-input" value="">
+                      <input id="feature-10-uses" type="text" class="field-input action-input action-input--uses" value="">
+
+              </div>
+          </div>
+          <div class="section">
+              <div class="section-title">Inventory (Notable Equipment)</div>
+              <div class="section-content" style="display:flex;gap:5px;">
+                  <div class="inventory-col inventory-plain">
+                      <div class="action-row line"><input id="inventory-plain-1" type="text" class="field-input-sm" value="Daggers x1"></div>
+                      <div class="action-row line"><input id="inventory-plain-2" type="text" class="field-input-sm" value="Theive's Tools x1"></div>
+                      <div class="action-row line"><input id="inventory-plain-3" type="text" class="field-input-sm" value="Telescopic Eye Glasses"></div>
+                  </div>
+                  <div class="inventory-col inventory-plain">
+                      <div class="action-row line"><input id="inventory-plain-4" type="text" class="field-input-sm" value="Skyryite Boots"></div>
+                      <div class="action-row line"><input id="inventory-plain-5" type="text" class="field-input-sm" value="Cloak of Pocket Dimension"></div>
+                      <div class="action-row line"><input id="inventory-plain-6" type="text" class="field-input-sm" value=""></div>
+                  </div>
+              </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="lower-col right-col">
+          <div class="section">
+            <div class="section-title">Spellcasting</div>
+            <div class="section-content">
+              <div class="tool-header-row spell-slot-header">
+                <span class="field-caption-sm" style="width:60px;flex-shrink:0;"></span>
+                <span class="field-caption-sm" style="width:30px;flex-shrink:0;text-align:center;">Level</span>
+                <span class="field-caption-sm" style="width:0px;flex-shrink:0;"></span>
+                <span class="field-caption-sm" style="width:27px;flex-shrink:0;text-align:center;">Total</span>
+                <span class="field-caption-sm" style="width:5px;flex-shrink:0;"></span>
+                <span class="field-caption-sm" style="margin-left:1px;">Expended</span>
+              </div>
+              <div class="spell-section-wrap">
+                <div class="box-field-col spell-casting-col">
+                  <div class="box-field box-field--center"><span class="field-caption">Ability</span><input type="text" id="spell-ability" class="spell-input" placeholder="INT" value="INT"></div>
+                  <div class="box-field box-field--center"><span class="field-caption">Mod</span><input type="text" id="spell-mod" class="spell-input" value="+4"></div>
+                  <div class="box-field box-field--center"><span class="field-caption">Save DC</span><input type="text" id="spell-dc" class="spell-input" value="14"></div>
+                  <div class="box-field box-field--center box-field--no-border"><span class="field-caption">Atk Bonus</span><input type="text" id="spell-atk" class="spell-input" value="+6"></div>
+                </div>
+                <div id="spell-slots"><div class="spell-slot-row"><span class="spell-slot-level">1</span><input id="spell-slot-1" type="text" class="spell-slot-total" value="4"><div class="spell-slot-pips"><div class="pip pip--tracking"></div><div class="pip pip--tracking"></div><div class="pip pip--tracking"></div><div class="pip pip--tracking"></div></div></div>
+<div class="spell-slot-row"><span class="spell-slot-level">2</span><input id="spell-slot-2" type="text" class="spell-slot-total" value="3"><div class="spell-slot-pips"><div class="pip pip--tracking"></div><div class="pip pip--tracking"></div><div class="pip pip--tracking"></div></div></div>
+<div class="spell-slot-row"><span class="spell-slot-level">3</span><input id="spell-slot-3" type="text" class="spell-slot-total" value=""><div class="spell-slot-pips"><div class="pip pip--tracking"></div><div class="pip pip--tracking"></div><div class="pip pip--tracking"></div></div></div>
+<div class="spell-slot-row"><span class="spell-slot-level">4</span><input id="spell-slot-4" type="text" class="spell-slot-total" value=""><div class="spell-slot-pips"><div class="pip pip--tracking"></div><div class="pip pip--tracking"></div><div class="pip pip--tracking"></div></div></div>
+<div class="spell-slot-row"><span class="spell-slot-level">5</span><input id="spell-slot-5" type="text" class="spell-slot-total" value=""><div class="spell-slot-pips"><div class="pip pip--tracking"></div><div class="pip pip--tracking"></div><div class="pip pip--tracking"></div></div></div>
+<div class="spell-slot-row"><span class="spell-slot-level">6</span><input id="spell-slot-6" type="text" class="spell-slot-total" value=""><div class="spell-slot-pips"><div class="pip pip--tracking"></div><div class="pip pip--tracking"></div></div></div>
+<div class="spell-slot-row"><span class="spell-slot-level">7</span><input id="spell-slot-7" type="text" class="spell-slot-total" value=""><div class="spell-slot-pips"><div class="pip pip--tracking"></div><div class="pip pip--tracking"></div></div></div>
+<div class="spell-slot-row"><span class="spell-slot-level">8</span><input id="spell-slot-8" type="text" class="spell-slot-total" value=""><div class="spell-slot-pips"><div class="pip pip--tracking"></div></div></div>
+<div class="spell-slot-row"><span class="spell-slot-level">9</span><input id="spell-slot-9" type="text" class="spell-slot-total" value=""><div class="spell-slot-pips"><div class="pip pip--tracking"></div></div></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div id="physicality-title" class="section-title">Physicality <span style="margin-left:10px;display:flex;align-items:baseline;gap:3px;"><span class="field-caption" style="font-family:var(--font-body);">Size</span> <input id="char-size" type="text" class="physicality-size-input" value="M"></span></div>
+            <div class="section-content">
+              <div id="speed-hex-wrap" style="position:absolute;top:-22px;right:-3px;z-index:1;">
+                <svg viewbox="0 0 60 70" xmlns="http://www.w3.org/2000/svg" style="width:51px;height:60px;display:block;">
+                  <polygon points="59,40 44.5,65.1 15.5,65.1 1,40 15.5,14.9 44.5,14.9" fill="var(--color-bg-page)" stroke="var(--color-border)" stroke-width="1.5"></polygon>
+                  <text font-size="7" font-weight="bold" fill="var(--color-text)" letter-spacing="0.2" text-anchor="middle" x="30" y="24" class="caps-label">Walk</text>
+                  <text font-size="7" font-weight="bold" fill="var(--color-text)" letter-spacing="0.2" text-anchor="middle" x="30" y="32" class="caps-label">Speed</text>
+                </svg>
+                <input type="text" id="speed-field" value="30" style="position:absolute;top:29px;left:0;width:51px;font-weight:bold;text-align:center;border:none;padding:0;">
+              </div>
+              <div class="box-field physicality-full-row"><span class="field-caption-sm">Other Speeds</span><input id="misc-field-5" type="text" class="field-input-sm line-sm" value=""></div>
+              <div class="box-field-row">
+                <div class="box-field box-field--center"><span class="field-caption-sm">Grapple/Shove DC</span><input id="rc-grapple-dc" type="text" class="physicality-stat-input" value="10"></div>
+                <div class="box-field box-field--center"><span class="field-caption-sm">Unarmed Strike</span><div class="box-field-row box-field--no-border"><div class="box-field box-field--center"><input id="rc-unarmed-hit" type="text" class="physicality-stat-input" value="+2"><span class="field-caption-sm">To Hit</span></div><div class="box-field box-field--center"><input id="rc-unarmed-dmg" type="text" class="physicality-stat-input" value="1"><span class="field-caption-sm">Blg Dmg</span></div></div></div>
+              </div>
+              <div class="box-field-row">
+                <div class="box-field box-field--center"><span class="field-caption-sm">Carry (lbs)</span><input id="rc-carry" type="text" class="physicality-stat-input" value="150+50"></div>
+                <div class="box-field box-field--center"><span class="field-caption-sm">Push / Drag (lbs)</span><input id="rc-push" type="text" class="physicality-stat-input" value="300"></div>
+              </div>
+              <div class="box-field-row">
+                <div class="box-field box-field--center"><span class="field-caption-sm">Long Jump / Run (ft)</span><input id="rc-long-jump" type="text" class="physicality-stat-input" value="5 / 10 ft"></div>
+                <div class="box-field box-field--center"><span class="field-caption-sm">High Jump / Run (ft)</span><input id="rc-high-jump" type="text" class="physicality-stat-input" value="1 / 3 ft"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section endurance-section">
+            <div id="endurance-title" class="section-title">Endurance</div>
+            <div class="section-content endurance-content">
+              <div id="ac-shield-wrap" style="position:absolute;top:-5px;right:-3px;z-index:1;">
+                <svg viewbox="0 0 60 70" xmlns="http://www.w3.org/2000/svg" style="width:51px;height:60px;display:block;">
+                  <path d="M 30 2 L 56 12 L 56 36 C 56 52 30 68 30 68 C 30 68 4 52 4 36 L 4 12 Z" fill="var(--color-bg-page)" stroke="var(--color-border)" stroke-width="1.5"></path>
+                  <text font-size="7" font-weight="bold" fill="var(--color-text)" text-anchor="middle" x="30" y="14" letter-spacing="0.2" class="caps-label">Armor</text>
+                  <text font-size="7" font-weight="bold" fill="var(--color-text)" text-anchor="middle" x="30" y="21" letter-spacing="0.2" class="caps-label">Class</text>
+                  <text font-family="Arial,sans-serif" font-size="6" font-weight="bold" fill="var(--color-text-muted)" text-anchor="middle" x="30" y="51" letter-spacing="0.2" class="caps-label">Shield</text>
+                  <circle id="shield-pip" cx="30" cy="58" r="5.5" fill="var(--color-bg-page)" stroke="var(--color-border)" stroke-width="1"></circle>
+                </svg>
+                <input type="text" id="ac-field" value="13" style="position:absolute;top:18px;left:0;width:51px;font-weight:bold;text-align:center;border:none;padding:0;">
+              </div>
+              <div>
+                <div class="box-field-row"><div class="box-field"><span class="field-caption">Hit Points</span><div class="box-field-row box-field--no-border"><div class="box-field box-field--center box-field--40"><input type="text" id="char-hp-max" class="spell-input" value="28"><span class="field-caption-sm">Max</span></div><div class="box-field box-field--center box-field--third"><input type="text" id="char-hp-temp" class="spell-input" value=""><span class="field-caption-sm">Temp</span></div></div></div></div>
+                <div class="box-field-row"><div class="box-field"><span class="field-caption">Hit Dice</span><div class="box-field-row box-field--no-border"><div class="box-field box-field--center box-field--40"><input type="text" id="hd-field" class="spell-input" value="4d6"><span class="field-caption-sm">Total</span></div><div class="box-field box-field--center hd-pip-wrap"><div class="hd-pips"><div class="pip pip--faint pip--tracking"></div><div class="pip pip--faint pip--tracking"></div><div class="pip pip--faint pip--tracking"></div><div class="pip pip--faint pip--tracking"></div><div class="pip pip--faint pip--tracking"></div><div class="pip pip--faint pip--tracking"></div><div class="pip pip--faint pip--tracking"></div><div class="pip pip--faint pip--tracking"></div><div class="pip pip--faint pip--tracking"></div><div class="pip pip--faint pip--tracking"></div><div class="pip pip--faint pip--tracking"></div><div class="pip pip--faint pip--tracking"></div><div class="pip pip--faint pip--tracking"></div><div class="pip pip--faint pip--tracking"></div><div class="pip pip--faint pip--tracking"></div><div class="pip pip--faint pip--tracking"></div><div class="pip pip--faint pip--tracking"></div><div class="pip pip--faint pip--tracking"></div><div class="pip pip--faint pip--tracking"></div><div class="pip pip--faint pip--tracking"></div></div><span class="field-caption-sm">Used</span></div></div></div></div>
+                <div class="box-field-row"><div class="box-field box-field--extra-height"><span class="field-caption">Resistances, Immunities, Vulnerabilities</span><input type="text" id="char-resistances" class="field-input-sm line-sm" value="psn res, fir res"></div></div>
+              </div>
+              <div class="death-saves">
+                <div class="death-save-col"><span class="label">Success</span><div class="death-save-pips"><div class="pip pip--tracking"></div><div class="pip pip--tracking"></div><div class="pip pip--tracking"></div></div></div>
+                <div class="death-save-col"><span class="death-saves-label">Death<br>Saves</span></div>
+                <div class="death-save-col"><span class="label">Failure</span><div class="death-save-pips"><div class="pip pip--tracking"></div><div class="pip pip--tracking"></div><div class="pip pip--tracking"></div></div></div>
+              </div>
+              <div class="heart-box">
+                <div class="heart-box-icon"><svg viewbox="0 0 20 18" width="14" height="13" fill="var(--color-bg-page)"><path d="M 10 16 C 10 16 1 10 1 5 C 1 2.5 3 1 5.5 1 C 7.5 1 9 2.5 10 4 C 11 2.5 12.5 1 14.5 1 C 17 1 19 2.5 19 5 C 19 10 10 16 10 16 Z"></path></svg></div>
+                <div class="heart-box-inner">
+                  <div class="heart-box-top">
+                    <div id="conditions-section"><span class="field-caption-sm">Conditions</span><textarea id="char-conditions" class="heart-box-textarea"></textarea></div>
+                    <div id="hitpoints-section"><span class="field-caption-sm">Hit Points</span><input id="char-hp-display" type="text" class="heart-box-hp" value=""></div>
+                  </div>
+                  <div id="concentration-section"><div class="heart-box-concentration"><input id="char-concentration-spell" type="text" class="heart-box-conc-input" value=""><span class="field-caption-sm">Concentration</span></div></div>
+                </div>
+                <div id="insp-star-wrap">
+                  <span class="insp-star-box"><svg id="insp-star" width="28" height="28" viewbox="0 0 24 24" style="flex-shrink:0;"><polygon points="12.00,1.00 9.53,8.60 1.54,8.60 8.00,13.30 5.53,20.90 12.00,16.20 18.47,20.90 16.00,13.30 22.46,8.60 14.47,8.60" fill="var(--color-bg-page)" stroke="var(--color-border)" stroke-width="1.2" stroke-linejoin="round"></polygon></svg><span class="insp-star-check" style="display:none;"></span></span>
+                  <span class="field-caption-sm" style="color:var(--color-bg-page);">Heroic Inspiration</span>
+                </div>
+                <div id="init-corner-mask"></div>
+                <div id="init-wrap">
+                  <svg id="init-diamond" viewbox="0 0 70 70" xmlns="http://www.w3.org/2000/svg"><polygon points="35,2 68,35 35,68 2,35" fill="var(--color-bg-page)" stroke="var(--color-border)" stroke-width="1.5"></polygon></svg>
+                  <span id="init-caption">Initiative</span>
+                  <input type="text" id="init-field" value="+5">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="position:absolute;left:24px;right:24px;bottom:12px;font-size:5px;color:var(--color-text-faintest);letter-spacing:0.04em;text-align:center;">* Blg=Bludgeoning · Prc=Piercing · Sls=Slashing · Acd=Acid · Cld=Cold · Fir=Fire · Frc=Force · Ltn=Lightning · Nec=Necrotic · Psn=Poison · Psy=Psychic · Rad=Radiant · Thn=Thunder</div>
+      </div>
+    </div>
+
+    <!-- PAGE 2 -->
+    <div class="page" style="margin-top:24px;position:relative;" id="page2">
+      <div style="position:absolute;left:18px;bottom:20px;pointer-events:none;"><span style="display:block;transform:rotate(-90deg);transform-origin:left bottom;font-size:6px;color:var(--color-text-faintest);white-space:nowrap;letter-spacing:0.08em;">Created by deloaf · 5e Compatible · sheets.deloaf.ca</span></div>
+      <div style="display:grid;grid-template-rows:1fr auto;flex:1;gap:8px 10px;min-height:0;">
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:0 10px;overflow:hidden;">
+          <div class="section" style="height:100%;display:flex;flex-direction:column;">
+            <div class="section-title">Inventory</div>
+            <div id="p2-inventory" class="section-content grid-paper" style="flex:1;box-sizing:border-box;">
+              <textarea id="p2-inventory-1" class="notes-textarea">Book on history of Continent 
+Crowbar 
+Ink 
+Ink Pen 
+Lamp 
+0il x8, 
+Parchment x8 
+TinderBox 
+Staff</textarea>
+              <textarea id="p2-inventory-2" class="notes-textarea">Scroll of Dispell Magic</textarea>
+              <textarea id="p2-inventory-3" class="notes-textarea"></textarea>
+              <textarea id="p2-inventory-4" class="notes-textarea"></textarea>
+            </div>
+          </div>
+          <div class="section spells-section">
+            <div class="section-title" style="position:relative;"><input id="p2-spells-heading" type="text" class="heading-input" value="Spells &amp; Abilities" style="border:none;width:100%;padding:0;"></div>
+            <div class="spells-content section-content">
+              <div class="spell-header-grid">
+                <div class="rotated-header-outer"><div style="position:relative;width:10px;"><div class="spell-col-angled-inner" style="transform:translateX(16px) rotate(-45deg);"><input type="text" id="spell-col-prep" value="Prepared" class="spell-col-angled-input"></div></div></div>
+                <div class="rotated-header-outer"><div class="spell-col-angled-wrap" style="width:28px;"><div class="spell-col-angled-inner" style="transform:translateX(23px) rotate(-45deg);"><input type="text" id="spell-col-lvl" value="Level" class="spell-col-angled-input"></div></div></div>
+                <input id="p2-abilities-heading" type="text" value="Name &amp; Details" class="spell-col-header-input" style="padding-left:20px;">
+                <input type="text" id="spell-col-range" value="RNG" class="spell-col-header-input" style="text-align:center;">
+                <input type="text" id="spell-col-atkdc" value="Atk/Save" class="spell-col-header-input" style="text-align:center;word-break:break-word;white-space:normal;line-height:1.2;">
+                <div class="rotated-header-outer"><div class="spell-col-angled-wrap"><div class="spell-col-angled-inner"><input type="text" id="spell-col-conc" value="Conc." class="spell-col-angled-input"></div></div></div>
+                <div class="rotated-header-outer"><div class="spell-col-angled-wrap"><div class="spell-col-angled-inner"><input type="text" id="spell-col-ritual" value="Ritual" class="spell-col-angled-input"></div></div></div>
+                <div class="rotated-header-outer"><div class="spell-col-angled-wrap"><div class="spell-col-angled-inner"><input type="text" id="spell-col-material" value="Material" class="spell-col-angled-input"></div></div></div>
+                <input type="text" id="spell-col-source" value="Source" class="spell-col-header-input" style="text-align:right;">
+              </div>
+<div id="p2-spell-rows">
+<div id="spell-row-0" class="ability-row"><div class="spell-prep-wrap spell-prep-wrap--full"><div class="pip" id="pip-spell-0-prep"></div></div><input id="spell-0-lvl" type="text" class="spell-row-input spell-row-input--center" value="1"><input id="spell-0-name" type="text" class="spell-row-input " value="Detect Magic: See aura around magical Items"><input id="spell-0-range" type="text" class="spell-row-input spell-row-input--center" value="30 ft"><input id="spell-0-atkdc" type="text" class="spell-row-input spell-row-input--center" value=""><div class="spell-pip-wrap"><div class="pip" id="pip-spell-0-conc"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-0-ritual" style="background-color: var(--color-border-pip); color: white;"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-0-semantic"></div></div><input id="spell-0-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" value="PHB 262"></div>
+<div id="spell-row-1" class="ability-row"><div class="spell-prep-wrap spell-prep-wrap--full"><div class="pip" id="pip-spell-1-prep"></div></div><input id="spell-1-lvl" type="text" class="spell-row-input spell-row-input--center" value="1"><input id="spell-1-name" type="text" class="spell-row-input " value="Find Familiar: Summon Crabby"><input id="spell-1-range" type="text" class="spell-row-input spell-row-input--center" value="100 ft"><input id="spell-1-atkdc" type="text" class="spell-row-input spell-row-input--center" value=""><div class="spell-pip-wrap"><div class="pip" id="pip-spell-1-conc"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-1-ritual" style="background-color: var(--color-border-pip); color: white;"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-1-semantic"></div></div><input id="spell-1-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" value="PHB 272"></div>
+<div id="spell-row-2" class="ability-row"><div class="spell-prep-wrap spell-prep-wrap--full"><div class="pip" id="pip-spell-2-prep"></div></div><input id="spell-2-lvl" type="text" class="spell-row-input spell-row-input--center" value="1"><input id="spell-2-name" type="text" class="spell-row-input " value="Fog Cloud: 20ft (+20 per level) cloud of fog"><input id="spell-2-range" type="text" class="spell-row-input spell-row-input--center" value="120 ft"><input id="spell-2-atkdc" type="text" class="spell-row-input spell-row-input--center" value=""><div class="spell-pip-wrap"><div class="pip" id="pip-spell-2-conc" style="background-color: var(--color-border-pip); color: white;"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-2-ritual"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-2-semantic"></div></div><input id="spell-2-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" value="PHB 276"></div>
+<div id="spell-row-3" class="ability-row"><div class="spell-prep-wrap spell-prep-wrap--full"><div class="pip" id="pip-spell-3-prep" style="background-color: var(--color-border-pip); color: white;"></div></div><input id="spell-3-lvl" type="text" class="spell-row-input spell-row-input--center" value="1"><input id="spell-3-name" type="text" class="spell-row-input " value="Mage Armor: Increace Armour by 3 for 8h"><input id="spell-3-range" type="text" class="spell-row-input spell-row-input--center" value="Touch"><input id="spell-3-atkdc" type="text" class="spell-row-input spell-row-input--center" value=""><div class="spell-pip-wrap"><div class="pip" id="pip-spell-3-conc"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-3-ritual"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-3-semantic"></div></div><input id="spell-3-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" value="PHB 293"></div>
+<div id="spell-row-4" class="ability-row"><div class="spell-prep-wrap spell-prep-wrap--full"><div class="pip" id="pip-spell-4-prep"></div></div><input id="spell-4-lvl" type="text" class="spell-row-input spell-row-input--center" value="1"><input id="spell-4-name" type="text" class="spell-row-input " value="Disguise Self: Change Apearance 1h"><input id="spell-4-range" type="text" class="spell-row-input spell-row-input--center" value="Self"><input id="spell-4-atkdc" type="text" class="spell-row-input spell-row-input--center" value="Int Chk"><div class="spell-pip-wrap"><div class="pip" id="pip-spell-4-conc"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-4-ritual"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-4-semantic"></div></div><input id="spell-4-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" value="PHB 262"></div>
+<div id="spell-row-5" class="ability-row"><div class="spell-prep-wrap spell-prep-wrap--full"><div class="pip" id="pip-spell-5-prep"></div></div><input id="spell-5-lvl" type="text" class="spell-row-input spell-row-input--center" value="1"><input id="spell-5-name" type="text" class="spell-row-input " value="Illusory Script: Only you or intended reader can read"><input id="spell-5-range" type="text" class="spell-row-input spell-row-input--center" value="Touch"><input id="spell-5-atkdc" type="text" class="spell-row-input spell-row-input--center" value=""><div class="spell-pip-wrap"><div class="pip" id="pip-spell-5-conc"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-5-ritual" style="background-color: var(--color-border-pip); color: white;"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-5-semantic"></div></div><input id="spell-5-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" value="PHB 288"></div>
+<div id="spell-row-6" class="ability-row"><div class="spell-prep-wrap spell-prep-wrap--full"><div class="pip" id="pip-spell-6-prep"></div></div><input id="spell-6-lvl" type="text" class="spell-row-input spell-row-input--center" value="1"><input id="spell-6-name" type="text" class="spell-row-input " value="Silent Image: Up to 15 cube, can move as action"><input id="spell-6-range" type="text" class="spell-row-input spell-row-input--center" value="120ft"><input id="spell-6-atkdc" type="text" class="spell-row-input spell-row-input--center" value="Int Chk"><div class="spell-pip-wrap"><div class="pip" id="pip-spell-6-conc" style="background-color: var(--color-border-pip); color: white;"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-6-ritual"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-6-semantic"></div></div><input id="spell-6-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" value="PHB 316"></div>
+<div id="spell-row-7" class="ability-row"><div class="spell-prep-wrap spell-prep-wrap--full"><div class="pip" id="pip-spell-7-prep"></div></div><input id="spell-7-lvl" type="text" class="spell-row-input spell-row-input--center" value="1"><input id="spell-7-name" type="text" class="spell-row-input " value="Identify: Learn Magical Properties"><input id="spell-7-range" type="text" class="spell-row-input spell-row-input--center" value="Touch"><input id="spell-7-atkdc" type="text" class="spell-row-input spell-row-input--center" value=""><div class="spell-pip-wrap"><div class="pip" id="pip-spell-7-conc"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-7-ritual" style="background-color: var(--color-border-pip); color: white;"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-7-semantic"></div></div><input id="spell-7-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" value="PHB 287"></div>
+<div id="spell-row-8" class="ability-row"><div class="spell-prep-wrap spell-prep-wrap--full"><div class="pip" id="pip-spell-8-prep"></div></div><input id="spell-8-lvl" type="text" class="spell-row-input spell-row-input--center" value="2"><input id="spell-8-name" type="text" class="spell-row-input " value="Suggestion: 25 Words to command"><input id="spell-8-range" type="text" class="spell-row-input spell-row-input--center" value="30ft"><input id="spell-8-atkdc" type="text" class="spell-row-input spell-row-input--center" value="Wis"><div class="spell-pip-wrap"><div class="pip" id="pip-spell-8-conc" style="background-color: var(--color-border-pip); color: white;"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-8-ritual"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-8-semantic"></div></div><input id="spell-8-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" value="PHB 321"></div>
+<div id="spell-row-9" class="ability-row"><div class="spell-prep-wrap spell-prep-wrap--full"><div class="pip" id="pip-spell-9-prep"></div></div><input id="spell-9-lvl" type="text" class="spell-row-input spell-row-input--center" value="2"><input id="spell-9-name" type="text" class="spell-row-input " value="Detect Thoughts: Sense or Read"><input id="spell-9-range" type="text" class="spell-row-input spell-row-input--center" value="Self"><input id="spell-9-atkdc" type="text" class="spell-row-input spell-row-input--center" value="Wis"><div class="spell-pip-wrap"><div class="pip" id="pip-spell-9-conc"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-9-ritual"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-9-semantic"></div></div><input id="spell-9-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" value="PHB 262"></div>
+<div id="spell-row-10" class="ability-row"><div class="spell-prep-wrap spell-prep-wrap--full"><div class="pip" id="pip-spell-10-prep"></div></div><input id="spell-10-lvl" type="text" class="spell-row-input spell-row-input--center" value="2"><input id="spell-10-name" type="text" class="spell-row-input " value="Invisibility: Turn Invisibule (1h)"><input id="spell-10-range" type="text" class="spell-row-input spell-row-input--center" value="Touch"><input id="spell-10-atkdc" type="text" class="spell-row-input spell-row-input--center" value=""><div class="spell-pip-wrap"><div class="pip" id="pip-spell-10-conc" style="background-color: var(--color-border-pip); color: white;"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-10-ritual"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-10-semantic"></div></div><input id="spell-10-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" value="PHB 289"></div>
+<div id="spell-row-11" class="ability-row spell-row-border-except-a4" style="border-bottom:none;"><div class="spell-prep-wrap spell-prep-wrap--full"><div class="pip" id="pip-spell-11-prep"></div></div><input id="spell-11-lvl" type="text" class="spell-row-input spell-row-input--center" value="2"><input id="spell-11-name" type="text" class="spell-row-input " value="Mirror Image: 3 illusions. If attacked, roll 1d6/illusion to redirect hit"><input id="spell-11-range" type="text" class="spell-row-input spell-row-input--center" value="Self"><input id="spell-11-atkdc" type="text" class="spell-row-input spell-row-input--center" value=""><div class="spell-pip-wrap"><div class="pip" id="pip-spell-11-conc"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-11-ritual"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-11-semantic"></div></div><input id="spell-11-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" value="PHB 299"></div>
+<div id="spell-row-12" class="ability-row a4-only" style="border-bottom:none;"><div class="spell-prep-wrap spell-prep-wrap--full"><div class="pip" id="pip-spell-12-prep"></div></div><input id="spell-12-lvl" type="text" class="spell-row-input spell-row-input--center"><input id="spell-12-name" type="text" class="spell-row-input "><input id="spell-12-range" type="text" class="spell-row-input spell-row-input--center"><input id="spell-12-atkdc" type="text" class="spell-row-input spell-row-input--center"><div class="spell-pip-wrap"><div class="pip" id="pip-spell-12-conc"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-12-ritual"></div></div><div class="spell-pip-wrap"><div class="pip" id="pip-spell-12-semantic"></div></div><input id="spell-12-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded"></div>
+<div class="spell-section-break"><div class="ability-row"><input type="text" class="spell-section-label"></div></div>
+<div id="spell-row-13" class="ability-row"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-13-prep"></div></div><input id="spell-13-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-13-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-13-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-13-semantic"></div></div><input id="spell-13-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-14" class="ability-row"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-14-prep"></div></div><input id="spell-14-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-14-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-14-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-14-semantic"></div></div><input id="spell-14-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-15" class="ability-row"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-15-prep"></div></div><input id="spell-15-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-15-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-15-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-15-semantic"></div></div><input id="spell-15-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-16" class="ability-row"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-16-prep"></div></div><input id="spell-16-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-16-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-16-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-16-semantic"></div></div><input id="spell-16-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-17" class="ability-row"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-17-prep"></div></div><input id="spell-17-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-17-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-17-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-17-semantic"></div></div><input id="spell-17-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-18" class="ability-row"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-18-prep"></div></div><input id="spell-18-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-18-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-18-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-18-semantic"></div></div><input id="spell-18-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-19" class="ability-row"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-19-prep"></div></div><input id="spell-19-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-19-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-19-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-19-semantic"></div></div><input id="spell-19-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-20" class="ability-row"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-20-prep"></div></div><input id="spell-20-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-20-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-20-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-20-semantic"></div></div><input id="spell-20-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-21" class="ability-row"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-21-prep"></div></div><input id="spell-21-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-21-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-21-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-21-semantic"></div></div><input id="spell-21-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-22" class="ability-row"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-22-prep"></div></div><input id="spell-22-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-22-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-22-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-22-semantic"></div></div><input id="spell-22-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-23" class="ability-row"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-23-prep"></div></div><input id="spell-23-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-23-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-23-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-23-semantic"></div></div><input id="spell-23-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-24" class="ability-row spell-row-border-except-a4" style="border-bottom:none;"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-24-prep"></div></div><input id="spell-24-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-24-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-24-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-24-semantic"></div></div><input id="spell-24-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-25" class="ability-row a4-only" style="border-bottom:none;"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-25-prep"></div></div><input id="spell-25-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-25-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-25-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-25-semantic"></div></div><input id="spell-25-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div class="spell-section-break"><div class="ability-row"><input type="text" class="spell-section-label"></div></div>
+<div id="spell-row-26" class="ability-row"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-26-prep"></div></div><input id="spell-26-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-26-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-26-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-26-semantic"></div></div><input id="spell-26-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-27" class="ability-row"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-27-prep"></div></div><input id="spell-27-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-27-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-27-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-27-semantic"></div></div><input id="spell-27-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-28" class="ability-row"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-28-prep"></div></div><input id="spell-28-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-28-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-28-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-28-semantic"></div></div><input id="spell-28-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-29" class="ability-row"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-29-prep"></div></div><input id="spell-29-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-29-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-29-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-29-semantic"></div></div><input id="spell-29-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-30" class="ability-row"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-30-prep"></div></div><input id="spell-30-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-30-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-30-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-30-semantic"></div></div><input id="spell-30-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-31" class="ability-row"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-31-prep"></div></div><input id="spell-31-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-31-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-31-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-31-semantic"></div></div><input id="spell-31-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-32" class="ability-row"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-32-prep"></div></div><input id="spell-32-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-32-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-32-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-32-semantic"></div></div><input id="spell-32-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-33" class="ability-row"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-33-prep"></div></div><input id="spell-33-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-33-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-33-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-33-semantic"></div></div><input id="spell-33-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-34" class="ability-row"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-34-prep"></div></div><input id="spell-34-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-34-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-34-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-34-semantic"></div></div><input id="spell-34-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-35" class="ability-row"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-35-prep"></div></div><input id="spell-35-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-35-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-35-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-35-semantic"></div></div><input id="spell-35-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-36" class="ability-row"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-36-prep"></div></div><input id="spell-36-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-36-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-36-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-36-semantic"></div></div><input id="spell-36-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-37" class="ability-row spell-row-border-except-a4" style="border-bottom:none;"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-37-prep"></div></div><input id="spell-37-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-37-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-37-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-37-semantic"></div></div><input id="spell-37-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div id="spell-row-38" class="ability-row a4-only" style="border-bottom:none;"><div class="spell-prep-wrap"><div class="pip" id="pip-spell-38-prep"></div></div><input id="spell-38-name" type="text" class="spell-row-input " style="grid-column:2/6;"><div class="spell-pip-wrap" style="grid-column:6;"><div class="pip" id="pip-spell-38-conc"></div></div><div class="spell-pip-wrap" style="grid-column:7;"><div class="pip" id="pip-spell-38-ritual"></div></div><div class="spell-pip-wrap" style="grid-column:8;"><div class="pip" id="pip-spell-38-semantic"></div></div><input id="spell-38-source" type="text" class="spell-row-input spell-row-input--center spell-row-input--padded" style="grid-column:9;"></div>
+<div class="spell-section-break"><div class="ability-row"><input type="text" class="spell-section-label"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:0 10px;">
+          <div class="section" style="display:flex;flex-direction:column;gap:6px;">
+            <div class="section"><div class="section-title">Attuned Items</div><div class="section-content" id="p2-attunement"><div class="attune-row"><span class="attune-num">1.</span><input id="attune-1" type="text" class="attune-input" value="Cloak of Pocket Dimension"></div>
+<div class="attune-row"><span class="attune-num">2.</span><input id="attune-2" type="text" class="attune-input" value="Skyright Boots"></div>
+<div class="attune-row"><span class="attune-num">3.</span><input id="attune-3" type="text" class="attune-input" value=""></div></div></div>
+            <div class="section">
+              <div class="section-title">Currency</div>
+              <div class="section-content currency-row">
+                <div class="currency-box"><input id="currency-cp" type="text" class="currency-input" value=""><span class="currency-label">CP</span></div>
+                <div class="currency-box"><input id="currency-sp" type="text" class="currency-input" value=""><span class="currency-label">SP</span></div>
+                <div class="currency-box currency-box--wide"><input id="currency-gp" type="text" class="currency-input" value=""><span class="currency-label">GP</span></div>
+                <div class="currency-box"><input id="currency-pp" type="text" class="currency-input" value=""><span class="currency-label">PP</span></div>
+              </div>
+              <div class="section-content">
+                <div class="xp-extra-line"><input id="char-xp-extra-3" type="text" class="field-input-sm" value=""></div>
+                <div class="xp-extra-line"><input id="char-xp-extra-1" type="text" class="field-input-sm" value=""></div>
+                <div class="xp-extra-line"><input id="char-xp-extra-2" type="text" class="field-input-sm" value=""></div>
+                <div class="xp-extra-line"><input id="char-xp-extra-2" type="text" class="field-input-sm"></div>
+                <div class="xp-extra-line"><input id="char-xp-extra-3" type="text" class="field-input-sm"></div>
+              </div>
+            </div>
+          </div>
+          <div class="section notes-section">
+            <div class="section-title">Sources and Features</div>
+            <div id="p2-notes" class="section-content grid-paper" style="flex:1;box-sizing:border-box;min-height:120px;display:flex;flex-direction:row;">
+              <textarea id="p2-notes-left" placeholder="Notes…" class="notes-col-textarea"></textarea>
+              <textarea id="p2-notes-right" placeholder="Notes…" class="notes-col-textarea"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+
+
+<script>
+    {
+  const skills = document.getElementById("skills-list");
+        const mods = { str: 0, dex: 3, con: 2, int: 4, wis: 0, cha: -1 };
+  const proficiencyBonus = 2;
+        const ranks = { History: 1, "Sleight of Hand": 1, Stealth: 1, Investigation: 2 };
+        const signed = n => n >= 0 ? `+${n}` : String(n);
+
+        for (const el of skills.querySelectorAll("[data-mod-circle-val]")) {
+    el.textContent = signed(mods[el.dataset.modCircleVal]);
+  }
+
+        for (const row of skills.querySelectorAll("[data-skill]")) {
+    const rank = ranks[row.dataset.skill] ?? 0;
+    row.querySelector(".skill-total").textContent =
+      signed(mods[row.dataset.attr] + rank * proficiencyBonus);
+
+    const pip = row.querySelector(".skill-pip-svg");
+            if (rank > 0) pip.querySelector("circle").setAttribute("fill", "#999");
+            if (rank === 2) {
+      const arrow = pip.querySelector("polygon:nth-of-type(2)");
+      arrow.setAttribute("fill", "#999");
+      arrow.setAttribute("opacity", "1");
+    }
+  }
+    }
+</script>
+</html>
